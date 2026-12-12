@@ -25,6 +25,9 @@ REPO=https://github.com/seppelp/photobooth.git
 WEB=$(stat -c %U "$LIVE")
 SERVICES=(photobooth-agent photobooth-watch photobooth-upload photobooth-printer-watch)
 as_web() { runuser -u "$WEB" -- env HOME=/var/www "$@"; }
+# Photobooth startet beim Seitenaufruf Node-Hintergrunddienste (sync-to-drive, remotebuzzer) aus seinem Verzeichnis.
+# Die müssen mit ihrer Version enden – sonst laufen sie aus dem alten Ordner weiter oder halten Ports fest.
+kill_helpers() { pkill -u "$WEB" -f "^/usr/bin/node $1/" 2>/dev/null || true; }
 
 # Lokale, nicht versionierte Dateien, die mit umziehen müssen (alles außer data/ und private/, die verschoben werden)
 carry_over() {  # $1 = von, $2 = nach
@@ -38,7 +41,7 @@ carry_over() {  # $1 = von, $2 = nach
              cd "$src" && for f in config/* welcome/.skip_welcome; do [[ -f $f ]] && ! git -c safe.directory="$src" ls-files --error-unmatch "$f" >/dev/null 2>&1 && echo "$f"; done)
 }
 
-stop_all()  { systemctl stop "${SERVICES[@]}" apache2; }
+stop_all()  { systemctl stop "${SERVICES[@]}" apache2; kill_helpers "$LIVE"; }
 start_all() { systemctl start apache2; bash "$LIVE/addons/install.sh" --kiosk "${SUDO_USER:-}" >/tmp/photobooth-install.log 2>&1 \
                 || { warn "install.sh meldet Fehler – siehe /tmp/photobooth-install.log"; return 1; }; tail -n 12 /tmp/photobooth-install.log; }
 
@@ -77,17 +80,20 @@ test)
     [[ -f $NEXT/vendor/autoload.php ]] || die "Erst prepare ausführen"
     say "Probelauf der neuen Version auf 127.0.0.1:8097 (Fotos der laufenden Feier werden nicht benutzt)"
     pkill -f "^php -S 127.0.0.1:8097" 2>/dev/null || true
+    kill_helpers "$NEXT"
+    ss -ltn | grep -q ':8097\b' && die "Port 8097 ist belegt: $(ss -ltnp | grep ':8097\b')"
     (cd "$NEXT" && setsid runuser -u "$WEB" -- php -S 127.0.0.1:8097 -t "$NEXT" >/tmp/photobooth-next-test.log 2>&1 &)
     sleep 2
     fail=0
     for p in / /admin/ /gallery/ /api/printerStatus.php /api/settings.php; do
-        code=$(curl -s -o /tmp/pbn.out -w '%{http_code}' "http://127.0.0.1:8097$p")
+        code=$(curl -s --max-time 60 -o /tmp/pbn.out -w '%{http_code}' "http://127.0.0.1:8097$p" || true)
         if [[ $code =~ ^(200|302)$ ]] && ! grep -qiE 'fatal error|uncaught|parse error' /tmp/pbn.out; then echo "   ok  $code $p"; else echo "   FEHLER $code $p"; fail=1; fi
     done
     n=$(as_web php "$NEXT/addons/remote/agent/php/export.php" "$NEXT" 2>/dev/null | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["photobooth_version"], sum(len(s["settings"]) for s in d["sections"]))' 2>/dev/null) \
         && echo "   ok  Fernsteuerung liest $n Einstellungen" || { echo "   FEHLER Fernsteuerungs-Export"; fail=1; }
     as_web php "$NEXT/addons/lib/photobooth-config.php" "$NEXT" --get ftp.async >/dev/null && echo "   ok  Zusatzdienste lesen die Konfiguration" || fail=1
     pkill -f "^php -S 127.0.0.1:8097" 2>/dev/null || true
+    sleep 1; kill_helpers "$NEXT"
     rm -f /tmp/pbn.out
     [[ $fail == 0 ]] && say "Probelauf bestanden. Umschalten mit: sudo bash $0 switch" || die "Probelauf fehlgeschlagen – nichts umgeschaltet (Log: /tmp/photobooth-next-test.log)"
     ;;
