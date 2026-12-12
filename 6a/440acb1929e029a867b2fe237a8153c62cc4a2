@@ -1,0 +1,31 @@
+resources/lang/de.json
+  s_8fc380a86ca53f::t_89270a4ec6a1bb 949
+  s_8fc380a86ca53f::t_b726c693380e01 942-948,950-959
+lib/configsetup.inc.php
+  s_8fc380a86ca53f::t_90dfc0903077f5 1476-1481,2447-2452,2557-2607
+  s_8fc380a86ca53f::t_a896b92c94c0db 2608
+api/applyEffects.php
+  s_8fc380a86ca53f::t_90dfc0903077f5 283-285
+resources/lang/en.json
+  s_8fc380a86ca53f::t_b726c693380e01 1058-1064,1066-1075
+  s_8fc380a86ca53f::t_89270a4ec6a1bb 1065
+src/Configuration/PhotoboothConfiguration.php
+  s_8fc380a86ca53f::t_89270a4ec6a1bb 192
+  s_8fc380a86ca53f::t_90dfc0903077f5 68,190-191,193-243,249-250,1005-1006
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6a440acb1929e029a867b2fe237a8153c62cc4a2",
+  "prompts": {},
+  "sessions": {
+    "s_8fc380a86ca53f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7f7ff39f-2d4b-41af-87a8-a902906b7523",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Sebastian Prinz <sebastian.prinz@zollsoft.de>"
+    }
+  }
+}
