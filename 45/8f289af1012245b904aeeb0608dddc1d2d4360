@@ -1,0 +1,28 @@
+addons/README.md
+  s_8fc380a86ca53f::t_cbef12f814fb11 11,47,57-58
+addons/remote/server/web/app.js
+  s_8fc380a86ca53f::t_e10e8566510ff5 74,163-167,174-179,181-183,190-192,196,233-234,236,250,261,311-331,333,346-348,350-351,354,356,369,382-383,387
+  s_8fc380a86ca53f::t_5644d4fde89587 332
+addons/remote/server/web/index.html
+  s_8fc380a86ca53f::t_e10e8566510ff5 54-55,58-73
+addons/install.sh
+  s_8fc380a86ca53f::t_2f6de4985b4179 12-14,30,38-39,156-179
+addons/remote/agent/test_agent.py
+  s_8fc380a86ca53f::t_8231e56c2741a9 44-45,234-246
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "458f289af1012245b904aeeb0608dddc1d2d4360",
+  "prompts": {},
+  "sessions": {
+    "s_8fc380a86ca53f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7f7ff39f-2d4b-41af-87a8-a902906b7523",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Sebastian Prinz <sebastian.prinz@zollsoft.de>"
+    }
+  }
+}
