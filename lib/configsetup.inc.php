@@ -1479,6 +1479,12 @@ return [
             'name' => 'print[auto_resume]',
             'value' => $config['print']['auto_resume'],
         ],
+        'print_only_when_connected' => [
+            'view' => 'basic',
+            'type' => 'checkbox',
+            'name' => 'print[only_when_connected]',
+            'value' => $config['print']['only_when_connected'],
+        ],
         'button_show_cups' => [
             'view' => 'advanced',
             'type' => 'checkbox',

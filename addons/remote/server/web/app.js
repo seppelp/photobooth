@@ -93,6 +93,16 @@ function renderBanners() {
 }
 
 /* ---------- Übersicht ---------- */
+function printerCard(st) {
+  const paused = /disabled|deaktiviert/i.test(st.printer || '');
+  if (st.printer_connected === false) {
+    return card('Drucker', 'nicht angeschlossen', 'Druck-Knöpfe sind ausgeblendet, bis er dran und an ist', 'warn');
+  }
+  const v = st.print_jobs ? `${st.print_jobs} Druck(e)` : paused ? 'angehalten' : 'bereit';
+  const s = (st.printer_connected === true ? 'angeschlossen · ' : '') + plain(st.printer).slice(0, 70);
+  return card('Drucker', v, s, paused ? 'bad' : 'ok');
+}
+
 function card(k, v, s, cls) {
   return el('div', { class: 'card' }, el('div', { class: 'k', text: k }), el('div', { class: 'v' }, cls ? el('span', { class: 'dot ' + cls }) : null, cls ? ' ' : null, v), s ? el('div', { class: 's', text: s }) : null);
 }
@@ -103,7 +113,7 @@ function renderOverview() {
     card('Fotos dieser Feier', st.photos ?? '–', st.last_photo ? 'letztes ' + ago(st.last_photo) : ''),
     card('Upload', up.ok === false ? 'Fehler' : up.pending ? `${up.pending} offen` : 'alles oben', up.pending ? fmtBytes(up.pending_bytes) + ' warten' : `${up.done ?? 0} hochgeladen`, up.ok === false || up.retrying ? 'bad' : up.pending ? 'warn' : 'ok'),
     card('Kamera', st.camera ? 'verbunden' : 'nicht gefunden', st.camera_name || '', st.camera ? 'ok' : 'bad'),
-    card('Drucker', st.print_jobs ? `${st.print_jobs} Druck(e)` : 'bereit', plain(st.printer).slice(0, 80), /disabled|deaktiviert/i.test(st.printer || '') ? 'bad' : 'ok'),
+    printerCard(st),
     card('Box ruht seit', dur(st.idle_seconds), 'Änderungen warten auf 60 s Ruhe'),
     card('Speicher frei', fmtBytes(st.disk_free), st.disk_total ? 'von ' + fmtBytes(st.disk_total) : ''),
     card('Versionen', 'Photobooth ' + (state.box.photobooth_version || '–'), 'Agent ' + (state.box.agent_version || '–')),

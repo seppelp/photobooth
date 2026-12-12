@@ -10,7 +10,9 @@ use Photobooth\Processor\PrintProcessor;
 use Photobooth\Service\LoggerService;
 use Photobooth\Service\PrintManagerService;
 use Photobooth\Service\RemoteStorageService;
+use Photobooth\Service\LanguageService;
 use Photobooth\Utility\PathUtility;
+use Photobooth\Utility\PrinterUtility;
 
 header('Content-Type: application/json');
 
@@ -21,6 +23,12 @@ $processor = null;
 try {
     if (empty($_GET['filename'])) {
         throw new \Exception('No file provided!');
+    }
+
+    // Fotobox: nicht in eine Warteschlange drucken, deren USB-Drucker gar nicht angeschlossen ist
+    if ($config['print']['only_when_connected']
+        && PrinterUtility::status((string) $config['commands']['print'])['connected'] === false) {
+        throw new \Exception(LanguageService::getInstance()->translate('printer_not_connected'));
     }
 
     $printManager = PrintManagerService::getInstance();

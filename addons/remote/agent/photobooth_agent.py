@@ -134,6 +134,13 @@ class Runner:
         except (OSError, subprocess.SubprocessError):
             return ""
 
+    def http_json(self, url):
+        try:
+            with urllib.request.urlopen(url, timeout=10) as resp:
+                return json.loads(resp.read())
+        except (urllib.error.URLError, OSError, ValueError):
+            return None
+
     def http_ok(self, url):
         try:
             with urllib.request.urlopen(url, timeout=15) as resp:
@@ -295,6 +302,8 @@ class Box:
             "disk_free": du.free, "disk_total": du.total,
             "camera": "04a9:" in lsusb, "camera_name": next((l.split(" ", 6)[-1] for l in lsusb.splitlines() if "04a9:" in l), ""),
             "printer": printer[0] if printer else "", "print_jobs": self.print_jobs(),
+            # Photobooth selbst (api/printerStatus.php): USB-Drucker wirklich angeschlossen? None = unbekannt
+            "printer_connected": (self.run.http_json("http://127.0.0.1/api/printerStatus.php") or {}).get("connected"),
             "uptime": uptime, "archives": self.archives(),
         }
 

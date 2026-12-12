@@ -20,6 +20,7 @@ class FakeRunner:
         self.values = {"ftp[title]": "Weihnachtsfeier", "ftp[folder]": "bilder202611", "qr[url]": "https://x/bilder202611/weihnachtsfeier/",
                        "ftp[password]": {"secret": True, "set": True}, "start_screen[title]": "Alt"}
         self.apply_override = {}
+        self.printer_connected = False
         self.remote = {"enabled": True, "server_url": "https://photobooth.local.example.net", "server_ip": "",
                        "poll_seconds": 30, "idle_seconds": 60, "archive_keep_days": 365}
         self.print_command = "lp -d Canon_SELPHY_CP1300 %s"
@@ -71,6 +72,9 @@ class FakeRunner:
 
     def http_ok(self, url):
         return self.frontend
+
+    def http_json(self, url):
+        return {"printer": "Canon_SELPHY_CP1300", "connected": self.printer_connected, "available": self.printer_connected}
 
 
 class FakeApi:
@@ -137,6 +141,7 @@ class AgentTest(unittest.TestCase):
         self.assertTrue(s["camera"])
         self.assertGreaterEqual(s["idle_seconds"], 3500)
         self.assertTrue(s["upload"]["ok"])
+        self.assertIs(s["printer_connected"], False)
 
     def test_poll_meldet_event(self):
         self.agent.tick()

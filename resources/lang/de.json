@@ -956,5 +956,8 @@
   "remotecontrol:idle_seconds": "Änderungen erst nach Ruhezeit übernehmen",
   "manual:remotecontrol:idle_seconds": "Ferngesteuerte Änderungen warten, bis so lange kein Foto aufgenommen und nichts gedruckt wurde. 0 = sofort. Im Fernsteuerungs-Server kann ein Auftrag trotzdem als „sofort“ markiert werden.",
   "remotecontrol:archive_keep_days": "Archiv alter Feiern aufbewahren (Tage)",
-  "manual:remotecontrol:archive_keep_days": "Bei „Neue Feier starten“ werden die Fotos der alten Feier auf der Box nach /srv/fotobox-archiv verschoben. Archive, die älter sind, löscht die Box selbst."
+  "manual:remotecontrol:archive_keep_days": "Bei „Neue Feier starten“ werden die Fotos der alten Feier auf der Box nach /srv/fotobox-archiv verschoben. Archive, die älter sind, löscht die Box selbst.",
+  "print:print_only_when_connected": "Drucken nur anbieten, wenn der Drucker angeschlossen ist",
+  "manual:print:print_only_when_connected": "Wenn aktiviert, verschwinden die Druck-Knöpfe (Ergebnisseite und Galerie) und automatisches Drucken pausiert, solange der USB-Drucker nicht angeschlossen bzw. eingeschaltet ist – ohne die Druck-Einstellungen umzustellen. Erkannt wird über CUPS und den USB-Bus, der Drucker selbst wird nicht angesprochen. Ausgeblendet wird erst nach 10 Sekunden ohne Drucker, eingeblendet sofort. Netzwerkdrucker gelten immer als verfügbar.",
+  "printer_not_connected": "Der Drucker ist nicht angeschlossen."
 }

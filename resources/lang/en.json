@@ -1072,5 +1072,8 @@
   "remotecontrol:idle_seconds": "Apply changes after idle time",
   "manual:remotecontrol:idle_seconds": "Remote changes wait until no picture was taken and nothing was printed for this long. 0 = immediately. A job can still be marked \"immediately\" on the remote control server.",
   "remotecontrol:archive_keep_days": "Keep archive of past events (days)",
-  "manual:remotecontrol:archive_keep_days": "\"Start new event\" moves the photos of the previous event to /srv/fotobox-archiv on the photobooth. Older archives are deleted automatically."
+  "manual:remotecontrol:archive_keep_days": "\"Start new event\" moves the photos of the previous event to /srv/fotobox-archiv on the photobooth. Older archives are deleted automatically.",
+  "print:print_only_when_connected": "Offer printing only while the printer is connected",
+  "manual:print:print_only_when_connected": "If enabled, the print buttons (result page and gallery) disappear and automatic printing pauses while the USB printer is not connected or switched off – without changing the print settings. Detection uses CUPS and the USB bus; the printer itself is not contacted. Buttons are hidden after 10 seconds without printer and shown again immediately. Network printers always count as available.",
+  "printer_not_connected": "The printer is not connected."
 }

@@ -248,6 +248,8 @@ class PhotoboothConfiguration implements ConfigurationInterface
             ->children()
                 // Fotobox: angehaltene Druckerwarteschlange beim nächsten Auftrag fortsetzen (addons/printer-watch)
                 ->booleanNode('auto_resume')->defaultValue(true)->end()
+                // Fotobox: Druck-Knöpfe nur zeigen, wenn der (USB-)Drucker angeschlossen ist
+                ->booleanNode('only_when_connected')->defaultValue(true)->end()
                 ->booleanNode('from_result')->defaultValue(false)->end()
                 ->booleanNode('from_gallery')->defaultValue(false)->end()
                 ->booleanNode('from_chromakeying')->defaultValue(false)->end()

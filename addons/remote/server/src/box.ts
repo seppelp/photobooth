@@ -15,7 +15,7 @@ export const EVENT_FIELDS = [
   'ftp[title]', 'ftp[folder]',
   'start_screen[title]', 'start_screen[title_visible]', 'start_screen[subtitle]', 'start_screen[subtitle_visible]',
   'event[enabled]', 'event[textLeft]', 'event[symbol]', 'event[textRight]',
-  'print[from_result]', 'print[from_gallery]', 'print[auto]',
+  'print[from_result]', 'print[from_gallery]', 'print[auto]', 'print[only_when_connected]',
   'collage[enabled]', 'textoncollage[line1]', 'textoncollage[line2]', 'textoncollage[line3]',
   'picture[take_frame]', 'picture[frame]',
 ];
