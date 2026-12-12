@@ -3,9 +3,9 @@ name: Fotobox-Erweiterungen
 
 on:
   push:
-    branches: [fotobox]
+    branches: [fotobox, "fotobox-*"]
   pull_request:
-    branches: [fotobox]
+    branches: [fotobox, "fotobox-*"]
   workflow_dispatch:
 
 permissions:
