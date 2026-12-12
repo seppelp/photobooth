@@ -39,7 +39,7 @@ jobs:
         working-directory: addons/remote/agent
         run: python -m unittest -v test_agent
       - name: Shell-Skripte
-        run: bash -n addons/install.sh addons/printer-watch/printer-watch.sh addons/camera/capture
+        run: for f in addons/install.sh addons/update-photobooth.sh addons/printer-watch/printer-watch.sh addons/camera/capture; do bash -n "$f"; done
 
   node:
     runs-on: ubuntu-24.04
