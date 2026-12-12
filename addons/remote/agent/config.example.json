@@ -1,0 +1,9 @@
+{
+  "_hinweis": "Optional: /etc/photobooth-agent/config.json. Server-Adresse, IP, Intervalle und Archivdauer stehen im Photobooth-Adminpanel (Fernsteuerung).",
+  "token_file": "/etc/photobooth-agent/token",
+  "photobooth_root": "/var/www/html",
+  "archive_dir": "/srv/fotobox-archiv",
+  "gallery_base_url": "",
+  "printer": "",
+  "known_photobooth_versions": ["4.99.0"]
+}

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "source": "photobooth",
+  "web_user": "www-data",
+  "photobooth_root": "/var/www/html",
+  "state_dir": "/var/lib/photobooth-upload",
+  "images_dir": "/var/www/html/data/images",
+  "thumbs_dir": "/var/www/html/data/thumbs",
+  "network_timeout": 20,
+  "poll_seconds": 1,
+  "reserve_free_mb": 128,
+  "gallery": {
+    "enabled": true
+  },
+  "remote": {
+    "passive": true,
+    "known_hosts": "/etc/photobooth-upload/known_hosts",
+    "key_file": ""
+  }
+}

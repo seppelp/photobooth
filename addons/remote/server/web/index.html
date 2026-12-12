@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Fotobox</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Fotobox</h1>
+    <span class="pill" id="online"><span class="dot"></span><span>…</span></span>
+    <nav id="nav">
+      <button data-view="overview" class="on">Übersicht</button>
+      <button data-view="event">Neue Feier</button>
+      <button data-view="profile">Event-Profil</button>
+      <button data-view="settings">Alle Einstellungen</button>
+      <button data-view="jobs">Aufträge</button>
+    </nav>
+    <span class="grow"></span>
+    <span class="dim small" id="me"></span>
+    <a href="/change-password.html" class="small">Passwort</a>
+    <button id="logout" class="small">Abmelden</button>
+  </header>
+  <main>
+    <div id="banners"></div>
+
+    <div data-page="overview">
+      <div class="cards" id="cards"></div>
+      <section class="box">
+        <h2>Aktuelle Feier</h2>
+        <table id="current"></table>
+      </section>
+      <section class="box">
+        <h2>Laufende Aufträge</h2>
+        <div id="active-jobs"><p class="dim">Keine.</p></div>
+      </section>
+      <section class="box">
+        <h2>Archiv auf der Box</h2>
+        <p class="dim small">Fotos früherer Feiern liegen in <span class="mono">/srv/fotobox-archiv</span> auf der Box und werden nach 365 Tagen gelöscht.</p>
+        <table id="archives"></table>
+      </section>
+    </div>
+
+    <div data-page="event" hidden>
+      <section class="box">
+        <h2>Neue Feier starten</h2>
+        <div class="form">
+          <div><label for="ev-title">Name der Feier (Galerie-Titel)</label><input id="ev-title" maxlength="200" placeholder="z. B. Hochzeit Anna &amp; Tom"></div>
+          <div><label for="ev-folder">Ordner auf dem Webspace</label><input id="ev-folder" maxlength="64" placeholder="bilder202612"></div>
+          <div><label>QR-Code wird zeigen auf</label><div class="mono" id="ev-qr">–</div></div>
+          <div class="check"><input type="checkbox" id="ev-copy" checked><label for="ev-copy">Startbildschirm-Titel auf den Namen der Feier setzen</label></div>
+          <div class="check"><input type="checkbox" id="ev-now"><label for="ev-now">Sofort ausführen (nicht warten, bis die Box 60 s ruht)</label></div>
+          <ol class="steps">
+            <li>Warten, bis alle Fotos der laufenden Feier hochgeladen sind</li>
+            <li>Warten, bis die Box ruht (kein Foto, kein Druck seit 60 s)</li>
+            <li>Alle Fotos der laufenden Feier ins Archiv auf der Box <b>verschieben</b> (nichts wird gelöscht)</li>
+            <li>Photobooth zurücksetzen: Galerie, Druck- und Mail-Liste leeren (Einstellungen bleiben)</li>
+            <li>Titel, Ordner und QR-Adresse der neuen Feier setzen, Uploader neu einlesen und testen</li>
+          </ol>
+          <div class="row"><button class="primary" id="ev-start">Neue Feier starten</button><span id="ev-msg" class="small"></span></div>
+          <p class="dim small">Weitere Texte (Startbildschirm, Collage, Druck) danach unter „Event-Profil" anpassen.</p>
+        </div>
+      </section>
+    </div>
+
+    <div data-page="profile" hidden>
+      <p class="dim small">Die wichtigsten Einstellungen für eine Feier. Änderungen sammeln sich unten und werden übernommen, sobald die Box ruht.</p>
+      <div id="profile"></div>
+    </div>
+
+    <div data-page="settings" hidden>
+      <div class="toolbar">
+        <input type="search" id="search" placeholder="Einstellung suchen (Name oder Beschriftung) …">
+        <label class="check small"><input type="checkbox" id="adv">Experten-Einstellungen</label>
+      </div>
+      <div id="settings"></div>
+    </div>
+
+    <div data-page="jobs" hidden>
+      <section class="box"><h2>Aufträge</h2><div id="jobs"></div></section>
+    </div>
+  </main>
+  <div id="changebar" hidden>
+    <span id="cb-text"></span><span class="grow"></span>
+    <button id="cb-discard">Verwerfen</button>
+    <button id="cb-now">Sofort übernehmen</button>
+    <button class="primary" id="cb-apply">Übernehmen, wenn die Box ruht</button>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

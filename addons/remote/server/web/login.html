@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Fotobox – Anmeldung</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth">
+  <form id="f" autocomplete="on">
+    <h1>Fotobox</h1>
+    <label for="u">Benutzer</label><input id="u" name="username" autocomplete="username" required autofocus>
+    <label for="p">Passwort</label><input id="p" name="password" type="password" autocomplete="current-password" required>
+    <button id="b" type="submit">Anmelden</button>
+    <p id="err" role="alert"></p>
+  </form>
+  <script src="login.js"></script>
+</body>
+</html>

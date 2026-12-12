@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "web_user": "www-data",
+  "photobooth_root": "/var/www/html",
+  "state_dir": "/var/lib/photobooth-upload",
+  "images_dir": "/var/www/html/data/images",
+  "thumbs_dir": "/var/www/html/data/thumbs",
+  "remote_dir": "/html/fotobox/meine-veranstaltung",
+  "suggested_qr_url": "https://fotos.example.com/fotobox/meine-veranstaltung/images/",
+  "network_timeout": 20,
+  "poll_seconds": 1,
+  "reserve_free_mb": 128,
+  "gallery": {
+    "enabled": true,
+    "directory": "/etc/photobooth-upload/gallery/GENERATED_BY_PREPARE_GALLERY"
+  },
+  "remote": {
+    "protocol": "ftp",
+    "host": "ftp.example.com",
+    "port": 21,
+    "username": "DEIN_BENUTZERNAME",
+    "password": "DEIN_PASSWORT",
+    "passive": true,
+    "known_hosts": "/etc/photobooth-upload/known_hosts",
+    "key_file": ""
+  }
+}

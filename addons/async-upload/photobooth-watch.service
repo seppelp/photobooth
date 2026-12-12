@@ -1,0 +1,23 @@
+[Unit]
+Description=Watch Photobooth photos and thumbnails for queued upload
+After=photobooth-upload.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+ExecStart=/usr/bin/python3 /opt/photobooth-upload/watch.py
+Restart=on-failure
+RestartSec=5
+UMask=0077
+StateDirectory=photobooth-upload
+StateDirectoryMode=0700
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/photobooth-upload
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

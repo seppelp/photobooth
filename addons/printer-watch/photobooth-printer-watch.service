@@ -1,0 +1,21 @@
+[Unit]
+Description=Photobooth: angehaltene Druckerwarteschlange beim naechsten Auftrag fortsetzen (print.auto_resume)
+After=cups.service
+Wants=cups.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+SupplementaryGroups=lpadmin
+Environment=PB_ROOT=/var/www/html
+ExecStart=/opt/photobooth-addons/printer-watch/printer-watch.sh
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

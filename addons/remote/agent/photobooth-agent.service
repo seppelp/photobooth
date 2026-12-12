@@ -1,0 +1,26 @@
+[Unit]
+Description=Photobooth: Fernsteuerungs-Agent (fragt den Server aus Adminpanel -> Fernsteuerung nach Auftraegen)
+Wants=network-online.target
+After=network-online.target photobooth-upload.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+ExecStart=/usr/bin/python3 /opt/photobooth-addons/remote/agent/photobooth_agent.py run
+Restart=always
+RestartSec=10
+Environment=PYTHONUNBUFFERED=1
+UMask=0027
+StateDirectory=photobooth-agent
+StateDirectoryMode=0700
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+# Schreiben nur hier: Photobooth (Config, Medien), Archiv, Upload-Queue (Status lesen = SQLite-WAL), PHP-Sitzungen
+ReadWritePaths=/var/www/html /srv/fotobox-archiv /var/lib/photobooth-upload /var/lib/php/sessions
+Nice=5
+
+[Install]
+WantedBy=multi-user.target

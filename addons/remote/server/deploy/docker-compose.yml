@@ -1,0 +1,40 @@
+# photobooth-remote – Fernsteuerung der Fotobox (Einstellungen, „Neue Feier starten“). Die Box fragt selbst nach.
+# .env daneben: PBR_HOST=photobooth.local.example.net  (optional GALLERY_BASE=https://fotos.example.net/)
+# Code: ./app  ·  Daten: /var/docker/photobooth-remote/data (Benutzer, Sitzungen, Box-Zustand, Aufträge, Token-HASH)
+# Benutzer anlegen:   docker exec -it photobooth-remote node src/cli.ts user add <name>
+# Box-Token erneuern: docker exec -it photobooth-remote node src/cli.ts box-token   (danach auf der Box eintragen)
+services:
+  photobooth-remote:
+    build: ./app
+    image: local/photobooth-remote:latest
+    container_name: photobooth-remote
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    tmpfs:
+      - /tmp
+    environment:
+      - TZ=Europe/Berlin
+      - DATA_DIR=/data
+      - GALLERY_BASE=${GALLERY_BASE:-}   # nur Vorschau-Fallback; maßgeblich ist Photobooth → FTP → Webseite
+    volumes:
+      - /var/docker/photobooth-remote/data:/data
+    networks:
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      # nur Heimnetz + VPN (internal@file = private Adressbereiche); die Fotobox kommt über das VPN
+      - "traefik.http.routers.photobooth-remote.rule=Host(`${PBR_HOST:?PBR_HOST in .env setzen}`)"
+      - "traefik.http.routers.photobooth-remote.entrypoints=https"
+      - "traefik.http.routers.photobooth-remote.tls=true"
+      - "traefik.http.routers.photobooth-remote.middlewares=internal@file"
+      - "traefik.http.services.photobooth-remote.loadbalancer.server.port=8098"
+
+networks:
+  proxy:
+    external: true
