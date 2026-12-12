@@ -9,6 +9,9 @@
 #   --token-file DATEI   Box-Token vom Server übernehmen (Datei wird danach gelöscht)
 #   --gallery-url URL    Galerie-Adresse (Photobooth → FTP → Webseite), muss https sein
 #   --enable-ftp         FTP-Upload einschalten (Hintergrund-Upload ist Standard)
+#   --kiosk [BENUTZER]   Kiosk-Betrieb: keine Absturz-/Update-Fenster (apport, whoopsie, update-notifier)
+#                        und Kamera nicht vom Desktop einbinden lassen (gvfs-gphoto2). BENUTZER = der am
+#                        Bildschirm angemeldete Benutzer, Standard: wer sudo aufruft
 #
 # Installiert: Hintergrund-Upload (photobooth-upload + photobooth-watch), Druckerwächter
 # (photobooth-printer-watch), Fernsteuerungs-Agent (photobooth-agent, nur mit Token),
@@ -24,7 +27,7 @@ die()  { printf '\033[31mFEHLER: %s\033[0m\n' "$*" >&2; exit 1; }
 [[ $EUID -eq 0 ]] || die "Bitte mit sudo ausführen: sudo bash $0"
 SRC=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 ROOT=$(realpath -- "$SRC/..")
-REMOTE_URL="" REMOTE_IP="" TOKEN_FILE="" GALLERY_URL="" ENABLE_FTP=0
+REMOTE_URL="" REMOTE_IP="" TOKEN_FILE="" GALLERY_URL="" ENABLE_FTP=0 KIOSK=0 KIOSK_USER=${SUDO_USER:-}
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --remote-url) REMOTE_URL=${2:?}; shift 2 ;;
@@ -32,7 +35,8 @@ while [[ $# -gt 0 ]]; do
         --token-file) TOKEN_FILE=${2:?}; shift 2 ;;
         --gallery-url) GALLERY_URL=${2:?}; shift 2 ;;
         --enable-ftp) ENABLE_FTP=1; shift ;;
-        -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+        --kiosk) KIOSK=1; shift; if [[ $# -gt 0 && $1 != --* ]]; then KIOSK_USER=$1; shift; fi ;;
+        -h|--help) sed -n '2,23p' "$0"; exit 0 ;;
         *) die "Unbekannte Option: $1" ;;
     esac
 done
@@ -147,6 +151,30 @@ if [[ -n $changes ]]; then
     as_web cp "$ROOT/config/my.config.inc.php" "/var/lib/photobooth-agent/config-backups/my.config.inc.php.$(date +%Y%m%d-%H%M%S)-install"
     printf '%s' "$changes" | as_web php /opt/photobooth-addons/remote/agent/php/apply.php "$ROOT" --local
     echo
+fi
+
+# 5b) Kiosk: keine Systemfenster vor den Gästen
+if [[ $KIOSK -eq 1 ]]; then
+    say "Kiosk: Absturz- und Update-Fenster abschalten"
+    [[ -f /etc/default/apport ]] && sed -i 's/^enabled=1/enabled=0/' /etc/default/apport
+    systemctl disable --now apport.service >/dev/null 2>&1 || true
+    systemctl disable --now whoopsie.path whoopsie.service >/dev/null 2>&1 || true
+    systemctl mask whoopsie.path >/dev/null 2>&1 || true
+    rm -f /var/crash/*.crash /var/crash/*.upload /var/crash/*.uploaded
+    if [[ -n $KIOSK_USER ]] && id "$KIOSK_USER" >/dev/null 2>&1; then
+        home=$(getent passwd "$KIOSK_USER" | cut -d: -f6)
+        runuser -u "$KIOSK_USER" -- mkdir -p "$home/.config/autostart"
+        printf '[Desktop Entry]\nType=Application\nName=Update Notifier\nExec=update-notifier\nHidden=true\nX-GNOME-Autostart-enabled=false\n' \
+            | runuser -u "$KIOSK_USER" -- tee "$home/.config/autostart/update-notifier.desktop" >/dev/null
+        # Absturz-Hinweis und Kamera-Einbindung durch den Desktop („Could not claim the USB device“)
+        systemctl --user -M "$KIOSK_USER@" mask --now update-notifier-crash.path update-notifier-crash.service \
+            gvfs-gphoto2-volume-monitor.service >/dev/null 2>&1 \
+            || warn "Benutzerdienste von $KIOSK_USER nicht erreichbar (nicht angemeldet?) – später erneut mit --kiosk"
+        pkill -u "$KIOSK_USER" -x update-notifier 2>/dev/null || true
+        echo "   für Benutzer $KIOSK_USER: update-notifier aus, Absturz-Hinweis und gvfs-gphoto2 gesperrt"
+    else
+        warn "--kiosk: kein Bildschirm-Benutzer bekannt (sudo bash install.sh --kiosk BENUTZER)"
+    fi
 fi
 
 # 6) Dienste

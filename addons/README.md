@@ -8,6 +8,7 @@ einstellbar; die Zusatzdienste lesen die Einstellungen **live** – nach einer �
 |---|---|---|---|
 | Fotos im Hintergrund hochladen (Warteschlange, übersteht Netzausfall und Neustart) | FTP-Server → *Im Hintergrund hochladen* | **an** | `photobooth-upload`, `photobooth-watch` |
 | Angehaltene Druckerwarteschlange beim nächsten Auftrag fortsetzen (z. B. SELPHY nach Papierende) | Drucken → *Angehaltene Druckerwarteschlange automatisch fortsetzen* | **an** | `photobooth-printer-watch` |
+| Druck-Knöpfe nur anbieten, solange der (USB-)Drucker angeschlossen ist | Drucken → *Drucken nur anbieten, wenn der Drucker angeschlossen ist* | **an** | `api/printerStatus.php` + `resources/fotobox/printer-availability.js` |
 | Fernsteuerung über einen Heimserver (Einstellungen, „Neue Feier starten“) | Fernsteuerung → … | aus | `photobooth-agent` |
 | Kamera-Wrapper (go2rtc anhalten, gphoto2 auslösen) | Befehle → Aufnahme: `capture %s` | – | `/usr/local/bin/capture` |
 
@@ -43,7 +44,7 @@ sudo bash /var/www/html/addons/install.sh                          # nur Upload,
 sudo bash /var/www/html/addons/install.sh --enable-ftp \
      --gallery-url https://fotos.example.net \
      --remote-url https://photobooth.local.example.net --remote-ip 192.0.2.15 \
-     --token-file ~/box-token                                       # alles inkl. Fernsteuerung
+     --token-file ~/box-token --kiosk                               # alles inkl. Fernsteuerung + Kiosk
 ```
 
 Der Installer
@@ -53,6 +54,8 @@ Der Installer
 - stellt eine vorhandene Uploader-Konfiguration auf Live-Einstellungen um (Sicherung `config.json.vor-umstellung-DATUM`),
 - ersetzt den früheren Benutzerdienst `selphy-wach` durch `photobooth-printer-watch`,
 - setzt nur die per Option verlangten Photobooth-Einstellungen (vorher Sicherung in `/var/lib/photobooth-agent/config-backups`),
+- mit `--kiosk [BENUTZER]`: keine Absturz-/Update-Fenster vor den Gästen (apport, whoopsie, update-notifier) und keine
+  Kamera-Einbindung durch den Desktop (gvfs-gphoto2, sonst „Could not claim the USB device“),
 - richtet die Dienste ein und zeigt ihren Zustand.
 
 Update später: Schritt 1 und 2 erneut ausführen (Schritt 2 ohne Optionen genügt).

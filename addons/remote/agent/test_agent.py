@@ -41,7 +41,8 @@ class FakeRunner:
                 self.values[k] = self.apply_override.get(k, v)
             qr = None
             if payload.get("derive_qr"):
-                qr = payload["derive_qr"] + self.values["ftp[folder]"] + "/" + pa.slug(self.values["ftp[title]"]) + "/"
+                base = self.values.get("ftp[website]", "").rstrip("/") + "/" if payload["derive_qr"] is True else payload["derive_qr"]
+                qr = base + self.values["ftp[folder]"] + "/" + pa.slug(self.values["ftp[title]"]) + "/"
                 self.values["qr[url]"] = qr
             return {"status": "success", "applied": list(payload["changes"]), "qr_url": qr}
         if script == "reset.php":
@@ -229,6 +230,19 @@ class AgentTest(unittest.TestCase):
         self.assertEqual(self.run.values["start_screen[title]"], "Hochzeit")
         order = [c[1] for c in self.run.calls if c[0] == "php" and c[1] != "export.php"]
         self.assertEqual(order, ["reset.php", "apply.php"])
+
+    def test_qr_basis_aus_photobooth_website(self):
+        self.cfg["gallery_base_url"] = ""  # Standard: Photobooth → FTP → Webseite
+        self.run.values["ftp[website]"] = "https://fotos.example.net"
+        self.agent.handle({"id": "e1", "type": "new-event", "payload": {"title": "Sommerfest", "folder": "bilder202707",
+                           "changes": {"start_screen[subtitle]": "Juni 2027", "print[from_result]": True}}}, "4.99.0")
+        r = self.last()
+        self.assertEqual(r["state"], "done", r)
+        self.assertEqual(r["result"]["qr_url"], "https://fotos.example.net/bilder202707/sommerfest/")
+        self.assertEqual(self.run.values["start_screen[subtitle]"], "Juni 2027")
+        self.assertIs(self.run.values["print[from_result]"], True)
+        sent = json.loads([c for c in self.run.calls if c[:2] == ("php", "apply.php")][-1][2])
+        self.assertIs(sent["derive_qr"], True)
 
     def test_neue_feier_ohne_fotos(self):
         self.agent.handle({"id": "e1", "type": "new-event", "payload": {"title": "Leer", "folder": "bilder202612"}}, "4.99.0")

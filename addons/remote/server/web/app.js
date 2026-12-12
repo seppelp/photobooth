@@ -71,6 +71,7 @@ async function loadSettings() {
   for (const k of [...draft.keys()]) if (!index.has(k)) draft.delete(k);
   if (view === 'settings') renderSettings();
   if (view === 'profile') renderProfile();
+  if (view === 'event') renderEventFields();
   renderChangebar(); renderBanners();
 }
 let stTimer = null;
@@ -159,33 +160,40 @@ function renderJobs() {
 
 /* ---------- Einstellungsfelder ---------- */
 const orig = (name) => settings?.values?.[name];
-const cur = (name) => (draft.has(name) ? draft.get(name) : orig(name));
+// Zwei getrennte Änderungslisten: Einstellungen/Event-Profil (Leiste unten) und „Neue Feier“ (eigener Auftrag)
+const MAIN = { draft, onChange: () => renderChangebar() };
+const evDraft = new Map();
+const EVENT = { draft: evDraft, onChange: (s) => onEventFieldChange(s) };
+const cur = (name, store = MAIN) => (store.draft.has(name) ? store.draft.get(name) : orig(name));
 function same(s, a, b) {
   if (s.type === 'checkbox') return !!a === !!b;
   if (s.type === 'number' || s.type === 'range') return Number(a) === Number(b);
   if (s.type === 'multi-select') return JSON.stringify([...(a || [])].map(String).sort()) === JSON.stringify([...(b || [])].map(String).sort());
   return String(a ?? '') === String(b ?? '');
 }
-function setDraft(s, v, row) {
-  if (s.secret) { if (v === '') draft.delete(s.name); else draft.set(s.name, v); }
-  else if (same(s, v, orig(s.name))) draft.delete(s.name); else draft.set(s.name, v);
-  row?.classList.toggle('changed', draft.has(s.name));
-  renderChangebar();
+function setDraft(s, v, row, store = MAIN) {
+  const d = store.draft;
+  if (s.secret) { if (v === '') d.delete(s.name); else d.set(s.name, v); }
+  else if (same(s, v, orig(s.name))) d.delete(s.name); else d.set(s.name, v);
+  row?.classList.toggle('changed', d.has(s.name));
+  store.onChange(s);
 }
-function control(s, row) {
-  const c = controlInner(s, row);
+const setDraftStore = (s, v, row, store) => setDraft(s, v, row, store);
+function control(s, row, store = MAIN) {
+  const c = controlInner(s, row, store);
   if (s.readonly) {
     for (const i of (c.matches?.('input,select') ? [c] : c.querySelectorAll('input,select'))) i.disabled = true;
     return el('span', { class: 'ctl' }, c, el('span', { class: 'dim small', text: 'nur an der Box änderbar' }));
   }
   return c;
 }
-function controlInner(s, row) {
-  const v = cur(s.name);
+function controlInner(s, row, store = MAIN) {
+  const v = cur(s.name, store);
+  const setDraft = (sx, vx, rx) => setDraftStore(sx, vx, rx, store);
   const id = 'f_' + s.name.replace(/[^\w]/g, '_') + '_' + view;
   if (s.secret) {
     const set = v && typeof v === 'object' ? v.set : false;
-    return el('input', { id, type: 'password', autocomplete: 'new-password', value: draft.get(s.name) || '', placeholder: set ? 'gesetzt – leer lassen = unverändert' : 'nicht gesetzt', oninput: (e) => setDraft(s, e.target.value, row) });
+    return el('input', { id, type: 'password', autocomplete: 'new-password', value: store.draft.get(s.name) || '', placeholder: set ? 'gesetzt – leer lassen = unverändert' : 'nicht gesetzt', oninput: (e) => setDraft(s, e.target.value, row) });
   }
   switch (s.type) {
     case 'checkbox':
@@ -222,10 +230,10 @@ function controlInner(s, row) {
       return el('input', { id, type: 'text', value: v ?? '', placeholder: s.placeholder ? String(s.placeholder) : undefined, oninput: (e) => setDraft(s, e.target.value, row) });
   }
 }
-function fieldEl(s) {
-  const row = el('div', { class: 'field' + (draft.has(s.name) ? ' changed' : ''), 'data-name': s.name, 'data-search': (s.label + ' ' + s.name + ' ' + plain(s.help)).toLowerCase() });
+function fieldEl(s, store = MAIN) {
+  const row = el('div', { class: 'field' + (store.draft.has(s.name) ? ' changed' : ''), 'data-name': s.name, 'data-search': (s.label + ' ' + s.name + ' ' + plain(s.help)).toLowerCase() });
   const id = 'f_' + s.name.replace(/[^\w]/g, '_') + '_' + view;
-  row.append(el('div', {}, el('label', { class: 'lbl', for: id, text: s.label || s.key }), el('div', { class: 'nm', text: s.name })), control(s, row));
+  row.append(el('div', {}, el('label', { class: 'lbl', for: id, text: s.label || s.key }), el('div', { class: 'nm', text: s.name })), control(s, row, store));
   if (s.help) row.append(el('div', { class: 'help', text: plain(s.help) }));
   return row;
 }
@@ -239,7 +247,7 @@ function renderProfile() {
   const fields = state.event_fields.map((n) => index.get(n)).filter(Boolean);
   const box = el('section', { class: 'box' }, el('h2', { text: 'Event-Profil' }),
     el('p', { class: 'dim small', text: 'Ändern sich Name oder Ordner, passt die Box die QR-Adresse automatisch an (Galerie-Basis + Ordner + Name). Für eine ganz neue Feier lieber „Neue Feier" nutzen — dann werden auch die alten Fotos archiviert.' }),
-    ...fields.map(fieldEl));
+    ...fields.map((f) => fieldEl(f)));
   t.replaceChildren(box);
 }
 
@@ -250,7 +258,7 @@ function renderSettings() {
   const nodes = settings.sections.map((sec) => {
     const d = el('details', { class: 'sec', open: openSections.has(sec.key), 'data-key': sec.key },
       el('summary', {}, sec.label || sec.key, ' ', el('span', { class: 'dim', text: `(${sec.settings.length})` })),
-      ...sec.settings.map((s) => { const f = fieldEl(s); f.dataset.view = s.view || ''; return f; }));
+      ...sec.settings.map((s) => { const f = fieldEl(s, MAIN); f.dataset.view = s.view || ''; return f; }));
     d.addEventListener('toggle', () => { if (d.open) openSections.add(sec.key); else openSections.delete(sec.key); });
     d.dataset.view = sec.view || '';
     return d;
@@ -300,6 +308,29 @@ function suggestFolder() {
   if (f === current) f += 'b';
   return f;
 }
+const EVENT_SKIP = new Set(['ftp[title]', 'ftp[folder]']);
+function renderEventFields(force = false) {
+  const t = $('ev-fields');
+  if (!settings) return noSettings(t);
+  if (!force && t.childElementCount && evDraft.size) return; // laufende Eingaben nicht verwerfen
+  const fields = state.event_fields.filter((n) => !EVENT_SKIP.has(n)).map((n) => index.get(n)).filter(Boolean);
+  t.replaceChildren(...fields.map((f) => fieldEl(f, EVENT)));
+  mirrorTitle();
+}
+// „Startbildschirm-Titel = Name der Feier“: Feld läuft mit, bis man es selbst ändert
+function mirrorTitle() {
+  if (!$('ev-copy').checked) return;
+  const s = index.get('start_screen[title]');
+  const input = $('ev-fields').querySelector('[data-name="start_screen[title]"] input');
+  const title = $('ev-title').value.trim();
+  if (!s || !input || !title) return;
+  input.value = title;
+  setDraft(s, title, input.closest('.field'), { draft: evDraft, onChange: () => {} });
+}
+function onEventFieldChange(s) {
+  if (s.name === 'start_screen[title]' && document.activeElement?.closest?.('[data-name="start_screen[title]"]')) $('ev-copy').checked = false;
+  $('ev-count').textContent = evDraft.size ? (evDraft.size === 1 ? '1 Einstellung weicht' : `${evDraft.size} Einstellungen weichen`) + ' von der laufenden Feier ab' : 'Alles wie bei der laufenden Feier';
+}
 function renderEventPreview() {
   if (!$('ev-folder').value && !$('ev-folder').dataset.touched) $('ev-folder').value = suggestFolder();
   const title = $('ev-title').value.trim(), folder = $('ev-folder').value.trim();
@@ -312,15 +343,17 @@ async function startEvent() {
   const title = $('ev-title').value.trim(), folder = $('ev-folder').value.trim();
   if (!title) return alert('Bitte einen Namen für die Feier eingeben.');
   if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(folder)) return alert('Ordner: nur Buchstaben, Ziffern, Punkt, Unterstrich und Bindestrich.');
-  const cur = state?.box?.status?.event || {};
-  if (folder === cur.folder && slug(title) === slug(cur.title || '')) return alert('Name und Ordner sind dieselben wie bei der laufenden Feier — die Galerie würde gemischt.');
+  const curEv = state?.box?.status?.event || {};
+  if (folder === curEv.folder && slug(title) === slug(curEv.title || '')) return alert('Name und Ordner sind dieselben wie bei der laufenden Feier — die Galerie würde gemischt.');
+  mirrorTitle();
   const n = state?.box?.status?.photos ?? 0;
-  if (!confirm(`Neue Feier „${title}" starten?\n\nDie ${n} Fotos der laufenden Feier „${cur.title || '–'}" werden auf der Box ins Archiv verschoben, die Galerie der Fotobox ist danach leer.`)) return;
-  const changes = $('ev-copy').checked && index.has('start_screen[title]') ? { 'start_screen[title]': title } : {};
+  const extra = evDraft.size ? `\n\nAußerdem ${evDraft.size} geänderte Einstellung(en): ${[...evDraft.keys()].map((k) => index.get(k)?.label || k).join(', ')}.` : '';
+  if (!confirm(`Neue Feier „${title}" starten?\n\nDie ${n} Fotos der laufenden Feier „${curEv.title || '–'}" werden auf der Box ins Archiv verschoben, die Galerie der Fotobox ist danach leer.${extra}`)) return;
   $('ev-start').disabled = true;
   try {
-    await api('/api/jobs', { method: 'POST', body: JSON.stringify({ type: 'new-event', title, folder, changes, apply_now: $('ev-now').checked }) });
+    await api('/api/jobs', { method: 'POST', body: JSON.stringify({ type: 'new-event', title, folder, changes: Object.fromEntries(evDraft), apply_now: $('ev-now').checked }) });
     $('ev-title').value = ''; $('ev-folder').value = ''; delete $('ev-folder').dataset.touched;
+    evDraft.clear(); $('ev-copy').checked = true; renderEventFields(true); onEventFieldChange({});
     show('jobs');
   } catch (x) { alert(x.message); $('ev-start').disabled = false; }
 }
@@ -333,7 +366,7 @@ function show(v) {
   if (!state) return;
   if (v === 'overview') renderOverview();
   if (v === 'jobs') renderJobs();
-  if (v === 'event') renderEventPreview();
+  if (v === 'event') { renderEventPreview(); renderEventFields(); onEventFieldChange({}); }
   if (v === 'profile') renderProfile();
   if (v === 'settings') renderSettings();
   history.replaceState(null, '', '#' + v);
@@ -346,11 +379,12 @@ $('adv').addEventListener('change', () => applyFilter());
 $('cb-apply').onclick = () => submitDraft(false);
 $('cb-now').onclick = () => submitDraft(true);
 $('cb-discard').onclick = () => { if (confirm('Alle offenen Änderungen verwerfen?')) { draft.clear(); renderChangebar(); show(view); } };
-$('ev-title').addEventListener('input', renderEventPreview);
+$('ev-title').addEventListener('input', () => { renderEventPreview(); mirrorTitle(); onEventFieldChange({}); });
+$('ev-copy').addEventListener('change', () => { mirrorTitle(); onEventFieldChange({}); });
 $('ev-folder').addEventListener('input', () => { $('ev-folder').dataset.touched = '1'; renderEventPreview(); });
 $('ev-start').onclick = startEvent;
 window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (v !== view && $('nav').querySelector(`[data-view="${v}"]`)) show(v); });
-window.addEventListener('beforeunload', (e) => { if (draft.size) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', (e) => { if (draft.size || evDraft.size) { e.preventDefault(); e.returnValue = ''; } });
 setInterval(() => { if (state) renderHeader(); }, 5000);
 
 (async () => {

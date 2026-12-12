@@ -51,18 +51,25 @@
           <div><label for="ev-title">Name der Feier (Galerie-Titel)</label><input id="ev-title" maxlength="200" placeholder="z. B. Hochzeit Anna &amp; Tom"></div>
           <div><label for="ev-folder">Ordner auf dem Webspace</label><input id="ev-folder" maxlength="64" placeholder="bilder202612"></div>
           <div><label>QR-Code wird zeigen auf</label><div class="mono" id="ev-qr">–</div></div>
-          <div class="check"><input type="checkbox" id="ev-copy" checked><label for="ev-copy">Startbildschirm-Titel auf den Namen der Feier setzen</label></div>
-          <div class="check"><input type="checkbox" id="ev-now"><label for="ev-now">Sofort ausführen (nicht warten, bis die Box 60 s ruht)</label></div>
-          <ol class="steps">
-            <li>Warten, bis alle Fotos der laufenden Feier hochgeladen sind</li>
-            <li>Warten, bis die Box ruht (kein Foto, kein Druck seit 60 s)</li>
-            <li>Alle Fotos der laufenden Feier ins Archiv auf der Box <b>verschieben</b> (nichts wird gelöscht)</li>
-            <li>Photobooth zurücksetzen: Galerie, Druck- und Mail-Liste leeren (Einstellungen bleiben)</li>
-            <li>Titel, Ordner und QR-Adresse der neuen Feier setzen, Uploader neu einlesen und testen</li>
-          </ol>
-          <div class="row"><button class="primary" id="ev-start">Neue Feier starten</button><span id="ev-msg" class="small"></span></div>
-          <p class="dim small">Weitere Texte (Startbildschirm, Collage, Druck) danach unter „Event-Profil" anpassen.</p>
+          <div class="check"><input type="checkbox" id="ev-copy" checked><label for="ev-copy">Startbildschirm-Titel = Name der Feier</label></div>
+          <div class="check"><input type="checkbox" id="ev-now"><label for="ev-now">Sofort ausführen (nicht warten, bis die Box ruht)</label></div>
         </div>
+      </section>
+      <section class="box">
+        <h2>Einstellungen für die neue Feier</h2>
+        <p class="dim small">Vorbelegt mit den Werten der laufenden Feier. Geänderte Felder sind markiert und werden zusammen mit der neuen Feier gesetzt. · <span id="ev-count"></span></p>
+        <div id="ev-fields"></div>
+      </section>
+      <section class="box">
+        <h2>Ablauf</h2>
+        <ol class="steps">
+          <li>Warten, bis alle Fotos der laufenden Feier hochgeladen sind</li>
+          <li>Warten, bis die Box ruht (kein Foto, kein Druck)</li>
+          <li>Alle Fotos der laufenden Feier ins Archiv auf der Box <b>verschieben</b> (nichts wird gelöscht)</li>
+          <li>Photobooth zurücksetzen: Galerie, Druck- und Mail-Liste leeren (Einstellungen bleiben)</li>
+          <li>Name, Ordner, QR-Adresse und die Einstellungen oben setzen, Upload testen</li>
+        </ol>
+        <div class="row"><button class="primary" id="ev-start">Neue Feier starten</button><span id="ev-msg" class="small"></span></div>
       </section>
     </div>
 
