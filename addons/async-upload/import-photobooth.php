@@ -102,6 +102,9 @@ try {
     if (!in_array($type, ['ftp', 'sftp'], true)) {
         throw new RuntimeException('Unbekannter Remote-Typ in Photobooth. config.example.json verwenden.');
     }
+    if ($type === 'ftp' && !empty($ftp['tls'])) {
+        $type = 'ftps'; // explizites TLS (Fotobox-Einstellung ftp.tls)
+    }
     $folder = Photobooth\Utility\SlugUtility::create((string)($ftp['folder'] ?? ''));
     $title = Photobooth\Utility\SlugUtility::create((string)($ftp['title'] ?? ''));
     $base = trim((string)($ftp['baseFolder'] ?? ''), '/');

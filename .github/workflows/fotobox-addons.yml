@@ -1,0 +1,57 @@
+# Fotobox-Erweiterungen (addons/ + Kernänderungen): Tests bei jedem Push auf fotobox
+name: Fotobox-Erweiterungen
+
+on:
+  push:
+    branches: [fotobox]
+  pull_request:
+    branches: [fotobox]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python-php:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: none
+      - name: Testabhängigkeiten (nur für die Tests, nicht auf der Box nötig)
+        run: python -m pip install --quiet pyftpdlib paramiko
+      - name: PHP-Syntax
+        run: |
+          for f in src/Utility/PrinterUtility.php src/Configuration/PhotoboothConfiguration.php src/Service/RemoteStorageService.php \
+                   lib/configsetup.inc.php api/applyEffects.php api/print.php api/printerStatus.php template/components/main.footer.php \
+                   addons/lib/*.php addons/remote/agent/php/*.php addons/async-upload/*.php; do php -l "$f"; done
+      - name: Hintergrund-Upload (inkl. FTP-/SFTP-Integration und PHP-Import)
+        working-directory: addons/async-upload/tests
+        env:
+          PHOTOBOOTH_SOURCE: ${{ github.workspace }}
+        run: python -m unittest -v
+      - name: Fernsteuerungs-Agent
+        working-directory: addons/remote/agent
+        run: python -m unittest -v test_agent
+      - name: Shell-Skripte
+        run: bash -n addons/install.sh addons/printer-watch/printer-watch.sh addons/camera/capture
+
+  node:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: addons/remote/server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --no-audit --no-fund typescript@5.9.3 @types/node@24.10.1
+      - run: npx tsc -p .
+      - run: node --test test/*.test.ts
+      - run: node --check web/app.js

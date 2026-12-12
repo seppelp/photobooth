@@ -2464,6 +2464,12 @@ return [
             'options' => RemoteStorageTypeEnum::cases(),
             'value' => $config['ftp']['type'],
         ],
+        'tls' => [
+            'view' => 'advanced',
+            'type' => 'checkbox',
+            'name' => 'ftp[tls]',
+            'value' => $config['ftp']['tls'],
+        ],
         'baseURL' => [
             'view' => 'advanced',
             'type' => 'input',

@@ -1018,6 +1018,8 @@ class PhotoboothConfiguration implements ConfigurationInterface
                         })
                         ->end()
                     ->end()
+                // Fotobox: FTP mit explizitem TLS (FTPS); der Servername muss zum Zertifikat passen
+                ->booleanNode('tls')->defaultValue(false)->end()
                 ->scalarNode('baseURL')->defaultValue('')->end()
                 ->integerNode('port')
                     ->defaultValue(21)

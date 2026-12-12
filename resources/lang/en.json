@@ -1075,5 +1075,7 @@
   "manual:remotecontrol:archive_keep_days": "\"Start new event\" moves the photos of the previous event to /srv/fotobox-archiv on the photobooth. Older archives are deleted automatically.",
   "print:print_only_when_connected": "Offer printing only while the printer is connected",
   "manual:print:print_only_when_connected": "If enabled, the print buttons (result page and gallery) disappear and automatic printing pauses while the USB printer is not connected or switched off – without changing the print settings. Detection uses CUPS and the USB bus; the printer itself is not contacted. Buttons are hidden after 10 seconds without printer and shown again immediately. Network printers always count as available.",
-  "printer_not_connected": "The printer is not connected."
+  "printer_not_connected": "The printer is not connected.",
+  "ftp:tls": "Encrypted transfer (FTPS)",
+  "manual:ftp:tls": "FTP type only: connects with explicit TLS (FTPES), credentials and photos are encrypted in transit. The background upload verifies the certificate, so the server URL must match the hoster certificate name (on shared hosting often the hoster server name rather than your own domain)."
 }

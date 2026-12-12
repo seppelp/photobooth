@@ -151,6 +151,8 @@ class RemoteStorageService
                 'username' => $config['username'],
                 'password' => $config['password'],
                 'port' => $config['port'],
+                // Fotobox: FTPS (explizites TLS über ftp_ssl_connect)
+                'ssl' => (bool) ($config['tls'] ?? false),
             ])
         );
     }

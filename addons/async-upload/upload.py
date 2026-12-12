@@ -349,12 +349,24 @@ class Queue:
                 "pending_bytes": size, "jobs": [dict(row) for row in pending]}
 
 
+class ReusingFTP_TLS(ftplib.FTP_TLS):
+    """FTPS (explizites TLS), dessen Datenverbindungen die TLS-Sitzung der Steuerverbindung wiederverwenden.
+    Viele Server (z. B. ProFTPD mit RequireSessionReuse, Shared-Hoster) lehnen Datenverbindungen sonst ab
+    („522 SSL connection failed: session reuse required“); ftplib macht das von selbst nicht."""
+
+    def ntransfercmd(self, cmd, rest=None):
+        conn, size = ftplib.FTP.ntransfercmd(self, cmd, rest)
+        if self._prot_p:
+            conn = self.context.wrap_socket(conn, server_hostname=self.host, session=self.sock.session)
+        return conn, size
+
+
 class FTPTransport:
     def __init__(self, cfg):
         self.cfg = cfg
         remote = cfg["remote"]
         timeout = float(cfg.get("network_timeout", 20))
-        self.ftp = (ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=timeout)
+        self.ftp = (ReusingFTP_TLS(context=ssl.create_default_context(), timeout=timeout)
                     if remote["protocol"] == "ftps" else ftplib.FTP(timeout=timeout))
         self.directories = set()
         try:
