@@ -1,0 +1,109 @@
+addons/async-upload/install-watch.sh
+  s_8fc380a86ca53f::t_12b701d33a809b 1-20
+addons/async-upload/tests/test_watch.py
+  s_8fc380a86ca53f::t_12b701d33a809b 1-122
+addons/async-upload/README-watch.md
+  s_8fc380a86ca53f::t_12b701d33a809b 1-45
+addons/async-upload/import-photobooth.php
+  s_8fc380a86ca53f::t_12b701d33a809b 1-129
+addons/remote/README.md
+  s_8fc380a86ca53f::t_817db537cb3902 1-50
+addons/async-upload/tests/test_gallery.py
+  s_8fc380a86ca53f::t_12b701d33a809b 1-145
+addons/async-upload/tests/test_upload.py
+  s_8fc380a86ca53f::t_12b701d33a809b 1-281
+addons/lib/photobooth-config.php
+  s_8fc380a86ca53f::t_24456d2e6d6943 1-35
+addons/async-upload/README.md
+  s_8fc380a86ca53f::t_12b701d33a809b 1-239
+addons/printer-watch/selphy-wach.sh
+  s_8fc380a86ca53f::t_12b701d33a809b 1-95
+addons/printer-watch/selphy-wach.service
+  s_8fc380a86ca53f::t_12b701d33a809b 1-13
+addons/async-upload/install.sh
+  s_8fc380a86ca53f::t_12b701d33a809b 1-68
+addons/async-upload/config.example.json
+  s_8fc380a86ca53f::t_12b701d33a809b 1-27
+addons/async-upload/upload.py
+  s_8fc380a86ca53f::t_12b701d33a809b 1-728
+addons/async-upload/photobooth-watch.service
+  s_8fc380a86ca53f::t_12b701d33a809b 1-23
+addons/async-upload/tests/test_sftp.py
+  s_8fc380a86ca53f::t_12b701d33a809b 1-183
+addons/camera/capture
+  s_8fc380a86ca53f::t_12b701d33a809b 1-31
+addons/async-upload/TESTREPORT.md
+  s_8fc380a86ca53f::t_12b701d33a809b 1-39
+addons/async-upload/watch.py
+  s_8fc380a86ca53f::t_12b701d33a809b 1-130
+addons/async-upload/tests/test_import.py
+  s_8fc380a86ca53f::t_12b701d33a809b 1-133
+addons/async-upload/photobooth-upload.service
+  s_8fc380a86ca53f::t_12b701d33a809b 1-26
+addons/remote/agent/config.example.json
+  s_8fc380a86ca53f::t_b57f9a569bcaad 1-11
+addons/remote/agent/install.sh
+  s_8fc380a86ca53f::t_b17cd91c56a6db 1-39
+addons/remote/agent/photobooth-agent.service
+  s_8fc380a86ca53f::t_5dff6c8cb1130c 1-24
+addons/remote/agent/photobooth_agent.py
+  s_8fc380a86ca53f::t_c3dad81dca9b8d 1-619
+addons/remote/agent/php/apply.php
+  s_8fc380a86ca53f::t_8a90b32f8209e5 1-173
+addons/remote/agent/php/export.php
+  s_8fc380a86ca53f::t_ca2b0f09d21a57 1-129
+addons/remote/agent/php/reset.php
+  s_8fc380a86ca53f::t_2b8fcf95a194b5 1-52
+addons/remote/agent/test_agent.py
+  s_8fc380a86ca53f::t_3227ee2a4a624f 1-260
+addons/remote/server/Dockerfile
+  s_8fc380a86ca53f::t_47b38c571b5cc9 1-11
+addons/remote/server/deploy/docker-compose.yml
+  s_8fc380a86ca53f::t_ba220849f77286 1-39
+addons/remote/server/deploy/gitignore
+  s_8fc380a86ca53f::t_71c8c76fab9aa4 1-2
+addons/remote/server/package.json
+  s_8fc380a86ca53f::t_62db0f4720152f 1-17
+addons/remote/server/src/auth.ts
+  s_8fc380a86ca53f::t_8b24130ee27298 1-156
+addons/remote/server/src/box.ts
+  s_8fc380a86ca53f::t_e16588fce97184 1-241
+addons/remote/server/src/cli.ts
+  s_8fc380a86ca53f::t_e49dbe489c172d 1-41
+addons/remote/server/src/server.ts
+  s_8fc380a86ca53f::t_042863d870a699 1-224
+addons/remote/server/test/server.test.ts
+  s_8fc380a86ca53f::t_a984a705c50e3e 1-142
+addons/remote/server/tsconfig.json
+  s_8fc380a86ca53f::t_4b1e5fb2a5b882 1-16
+addons/remote/server/web/app.js
+  s_8fc380a86ca53f::t_8a8e8d3e42d372 1-348
+addons/remote/server/web/change-password.html
+  s_8fc380a86ca53f::t_07259174983b10 1-24
+addons/remote/server/web/change-password.js
+  s_8fc380a86ca53f::t_52494bf45c9154 1-21
+addons/remote/server/web/index.html
+  s_8fc380a86ca53f::t_2c1c47fa28fdbc 1-94
+addons/remote/server/web/login.html
+  s_8fc380a86ca53f::t_0185b6755f995c 1-21
+addons/remote/server/web/login.js
+  s_8fc380a86ca53f::t_5c6bd906d93d08 1-14
+addons/remote/server/web/style.css
+  s_8fc380a86ca53f::t_4fef7dd6a83482 1-78
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7c29bed98495fa7b4d7b2e1ed02409d0cbc63fa0",
+  "prompts": {},
+  "sessions": {
+    "s_8fc380a86ca53f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7f7ff39f-2d4b-41af-87a8-a902906b7523",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Sebastian Prinz <sebastian.prinz@zollsoft.de>"
+    }
+  }
+}
