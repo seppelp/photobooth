@@ -65,6 +65,7 @@ class PhotoboothConfiguration implements ConfigurationInterface
                 ->append($this->addCommands())
                 ->append($this->addMail())
                 ->append($this->addSound())
+                ->append($this->addRemoteControl())
             ->end();
 
         return $treeBuilder;
@@ -186,11 +187,67 @@ class PhotoboothConfiguration implements ConfigurationInterface
             ->end();
     }
 
+    /**
+     * Fotobox: Fernsteuerung über einen Heimserver (addons/remote). Die Box fragt dort regelmäßig nach Aufträgen;
+     * das Zugangs-Token liegt NICHT in dieser Konfiguration, sondern in /etc/photobooth-agent/token (root:www-data 0640).
+     */
+    protected function addRemoteControl(): NodeDefinition
+    {
+        return (new TreeBuilder('remotecontrol'))->getRootNode()->addDefaultsIfNotSet()
+            ->ignoreExtraKeys()
+            ->children()
+                ->booleanNode('enabled')->defaultValue(false)->end()
+                ->scalarNode('server_url')
+                    ->defaultValue('')
+                    ->validate()
+                        ->ifTrue(function ($value) { return $value !== '' && !preg_match('~^https://[A-Za-z0-9.-]+(:[0-9]+)?/?$~', (string) $value); })
+                        ->thenInvalid('remotecontrol.server_url must be https://host[:port]')
+                        ->end()
+                    ->end()
+                ->scalarNode('server_ip')
+                    ->defaultValue('')
+                    ->validate()
+                        ->ifTrue(function ($value) { return $value !== '' && filter_var($value, FILTER_VALIDATE_IP) === false; })
+                        ->thenInvalid('remotecontrol.server_ip must be an IP address')
+                        ->end()
+                    ->end()
+                ->integerNode('poll_seconds')
+                    ->min(5)
+                    ->max(600)
+                    ->defaultValue(30)
+                    ->beforeNormalization()
+                        ->ifString()
+                        ->then(function (string $value): int { return intval($value); })
+                        ->end()
+                    ->end()
+                ->integerNode('idle_seconds')
+                    ->min(0)
+                    ->max(3600)
+                    ->defaultValue(60)
+                    ->beforeNormalization()
+                        ->ifString()
+                        ->then(function (string $value): int { return intval($value); })
+                        ->end()
+                    ->end()
+                ->integerNode('archive_keep_days')
+                    ->min(1)
+                    ->max(3650)
+                    ->defaultValue(365)
+                    ->beforeNormalization()
+                        ->ifString()
+                        ->then(function (string $value): int { return intval($value); })
+                        ->end()
+                    ->end()
+            ->end();
+    }
+
     protected function addPrint(): NodeDefinition
     {
         return (new TreeBuilder('print'))->getRootNode()->addDefaultsIfNotSet()
             ->ignoreExtraKeys()
             ->children()
+                // Fotobox: angehaltene Druckerwarteschlange beim nächsten Auftrag fortsetzen (addons/printer-watch)
+                ->booleanNode('auto_resume')->defaultValue(true)->end()
                 ->booleanNode('from_result')->defaultValue(false)->end()
                 ->booleanNode('from_gallery')->defaultValue(false)->end()
                 ->booleanNode('from_chromakeying')->defaultValue(false)->end()
@@ -945,6 +1002,8 @@ class PhotoboothConfiguration implements ConfigurationInterface
             ->ignoreExtraKeys()
             ->children()
                 ->booleanNode('enabled')->defaultValue(false)->end()
+                // Fotobox: Upload im Hintergrund (addons/async-upload) statt während der Aufnahme
+                ->booleanNode('async')->defaultValue(true)->end()
                 ->enumNode('type')
                     ->values(RemoteStorageTypeEnum::cases())
                     ->defaultValue(RemoteStorageTypeEnum::FTP)

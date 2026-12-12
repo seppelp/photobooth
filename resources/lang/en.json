@@ -1055,5 +1055,22 @@
   "video:video_enabled": "Allow taking short videos",
   "video:video_gif": "Video as GIF",
   "video:video_qr": "Show video QR code",
-  "wait_message": "Please wait..."
+  "wait_message": "Please wait...",
+  "ftp:async": "Upload in the background (recommended)",
+  "manual:ftp:async": "If enabled, the photobooth does not wait for the upload: photos are queued and uploaded in the background (services photobooth-upload and photobooth-watch from addons/async-upload), so a slow network never blocks taking pictures. If disabled, Photobooth uploads during processing as before.",
+  "print:print_auto_resume": "Resume a paused printer queue automatically",
+  "manual:print:print_auto_resume": "If enabled, the photobooth-printer-watch service resumes a paused printer queue (e.g. Canon SELPHY after running out of paper) as soon as the next print job arrives. Older waiting jobs are discarded so they do not all print at once after refilling. A running print is never interrupted.",
+  "remotecontrol": "Remote control",
+  "remotecontrol:enabled": "Enable remote control",
+  "manual:remotecontrol:enabled": "If enabled, the photobooth regularly polls the remote control server (addons/remote) and applies approved setting changes and \"start new event\" jobs. The photobooth is never reachable from outside — it asks the server itself. The access token is deliberately not part of this configuration; it is stored in /etc/photobooth-agent/token (root and web server user only).",
+  "remotecontrol:server_url": "Remote control server address",
+  "manual:remotecontrol:server_url": "https address of the server, e.g. https://photobooth.local.example.net (no path).",
+  "remotecontrol:server_ip": "Fixed server IP address (optional)",
+  "manual:remotecontrol:server_ip": "Only needed if the photobooth network cannot resolve the server name (e.g. a mobile router with a VPN to home). The photobooth then connects to this IP but still verifies the certificate against the server address name.",
+  "remotecontrol:poll_seconds": "Polling interval",
+  "manual:remotecontrol:poll_seconds": "How often the photobooth asks the server for work. While a job is running it asks more often.",
+  "remotecontrol:idle_seconds": "Apply changes after idle time",
+  "manual:remotecontrol:idle_seconds": "Remote changes wait until no picture was taken and nothing was printed for this long. 0 = immediately. A job can still be marked \"immediately\" on the remote control server.",
+  "remotecontrol:archive_keep_days": "Keep archive of past events (days)",
+  "manual:remotecontrol:archive_keep_days": "\"Start new event\" moves the photos of the previous event to /srv/fotobox-archiv on the photobooth. Older archives are deleted automatically."
 }

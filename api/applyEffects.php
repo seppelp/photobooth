@@ -280,8 +280,9 @@ try {
             }
         }
 
-        // Store images on remote storage
-        if ($config['ftp']['enabled']) {
+        // Store images on remote storage.
+        // With ftp.async (default) the upload runs in the background (addons/async-upload) and never blocks the guest.
+        if ($config['ftp']['enabled'] && !$config['ftp']['async']) {
             $remoteStorage->write($remoteStorage->getStorageFolder() . '/images/' . $vars['singleImageFile'], (string) file_get_contents($vars['resultFile']));
             $remoteStorage->write($remoteStorage->getStorageFolder() . '/thumbs/' . $vars['singleImageFile'], (string) file_get_contents($vars['thumbFile']));
             if ($config['ftp']['create_webpage']) {

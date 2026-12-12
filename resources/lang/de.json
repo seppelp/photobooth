@@ -939,5 +939,22 @@
   "video:video_enabled": "Kurzvideos erlauben",
   "video:video_gif": "Video als GIF",
   "video:video_qr": "QR für Video",
-  "wait_message": "Bitte warten..."
+  "wait_message": "Bitte warten...",
+  "ftp:async": "Im Hintergrund hochladen (empfohlen)",
+  "manual:ftp:async": "Wenn aktiviert, wartet die Fotobox nicht auf den Upload: Fotos kommen in eine Warteschlange und werden im Hintergrund hochgeladen (Dienste photobooth-upload und photobooth-watch aus addons/async-upload). Bei schwachem Netz hängt die Aufnahme so nicht. Ausgeschaltet lädt Photobooth wie im Original während der Aufnahme hoch.",
+  "print:print_auto_resume": "Angehaltene Druckerwarteschlange automatisch fortsetzen",
+  "manual:print:print_auto_resume": "Wenn aktiviert, setzt der Dienst photobooth-printer-watch eine angehaltene Druckerwarteschlange (z. B. nach Papierende beim Canon SELPHY) fort, sobald der nächste Druckauftrag kommt. Ältere wartende Aufträge werden dabei verworfen, damit nach dem Papierwechsel nicht alles auf einmal kommt. Ein laufender Druck wird nie unterbrochen.",
+  "remotecontrol": "Fernsteuerung",
+  "remotecontrol:enabled": "Fernsteuerung einschalten",
+  "manual:remotecontrol:enabled": "Wenn aktiviert, meldet sich die Fotobox regelmäßig beim Fernsteuerungs-Server (addons/remote) und übernimmt dort freigegebene Einstellungsänderungen und „Neue Feier starten“. Die Box ist dafür von außen nicht erreichbar – sie fragt selbst nach. Das Zugangs-Token steht bewusst nicht in dieser Konfiguration, sondern in /etc/photobooth-agent/token (nur root und Webserver-Benutzer).",
+  "remotecontrol:server_url": "Adresse des Fernsteuerungs-Servers",
+  "manual:remotecontrol:server_url": "https-Adresse des Servers, z. B. https://photobooth.local.example.net (ohne Pfad).",
+  "remotecontrol:server_ip": "Feste IP-Adresse des Servers (optional)",
+  "manual:remotecontrol:server_ip": "Nur nötig, wenn das Netz der Box den Servernamen nicht auflösen kann (z. B. Mobilfunk-Router mit VPN nach Hause). Die Box verbindet sich dann direkt mit dieser IP, prüft das Zertifikat aber weiter auf den Namen aus der Server-Adresse.",
+  "remotecontrol:poll_seconds": "Abfrage-Intervall",
+  "manual:remotecontrol:poll_seconds": "So oft fragt die Box beim Server nach, ob etwas zu tun ist. Während ein Auftrag läuft, fragt sie häufiger.",
+  "remotecontrol:idle_seconds": "Änderungen erst nach Ruhezeit übernehmen",
+  "manual:remotecontrol:idle_seconds": "Ferngesteuerte Änderungen warten, bis so lange kein Foto aufgenommen und nichts gedruckt wurde. 0 = sofort. Im Fernsteuerungs-Server kann ein Auftrag trotzdem als „sofort“ markiert werden.",
+  "remotecontrol:archive_keep_days": "Archiv alter Feiern aufbewahren (Tage)",
+  "manual:remotecontrol:archive_keep_days": "Bei „Neue Feier starten“ werden die Fotos der alten Feier auf der Box nach /srv/fotobox-archiv verschoben. Archive, die älter sind, löscht die Box selbst."
 }
