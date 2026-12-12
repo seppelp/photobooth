@@ -1,0 +1,32 @@
+addons/remote/server/src/alerts.ts
+  s_8fc380a86ca53f::t_e57226e0856c3e 1-78
+addons/remote/server/src/box.ts
+  s_8fc380a86ca53f::t_3781b0c56abbc6 214,227
+addons/remote/server/deploy/docker-compose.yml
+  s_8fc380a86ca53f::t_4e39a4c96937cd 24-25
+addons/remote/server/deploy/homeassistant-fotobox.yaml
+  s_8fc380a86ca53f::t_4e39a4c96937cd 1-19,21-22
+  s_8fc380a86ca53f::t_6328717501a3d3 20
+addons/remote/server/src/server.ts
+  s_8fc380a86ca53f::t_3781b0c56abbc6 16,73-75,90,102,118
+addons/remote/server/test/alerts.test.ts
+  s_8fc380a86ca53f::t_935ecd40974d9e 1-62
+addons/remote/server/web/app.js
+  s_8fc380a86ca53f::t_3781b0c56abbc6 91
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "cf67d119a3a6215eeb525edf9c78e0def049a29a",
+  "prompts": {},
+  "sessions": {
+    "s_8fc380a86ca53f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7f7ff39f-2d4b-41af-87a8-a902906b7523",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Sebastian Prinz <sebastian.prinz@zollsoft.de>"
+    }
+  }
+}
