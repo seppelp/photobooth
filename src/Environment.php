@@ -27,7 +27,20 @@ class Environment implements \JsonSerializable
 
     public static function getIp(): string
     {
-        return self::isLinux() ? shell_exec('hostname -I | cut -d " " -f 1') : $_SERVER['HTTP_HOST'];
+        static $cachedIp = null;
+
+        if ($cachedIp !== null) {
+            return $cachedIp;
+        }
+
+        if (self::isLinux()) {
+            $ip = shell_exec('hostname -I | cut -d \" \" -f 1') ?: '';
+            $cachedIp = trim((string) $ip);
+        } else {
+            $cachedIp = isset($_SERVER['HTTP_HOST']) ? (string) $_SERVER['HTTP_HOST'] : '';
+        }
+
+        return $cachedIp;
     }
 
     public static function getPublicFolders(): array

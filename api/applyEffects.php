@@ -6,6 +6,7 @@ require_once '../lib/boot.php';
 
 use Photobooth\Image;
 use Photobooth\Collage;
+use Photobooth\Rembg;
 use Photobooth\Enum\FolderEnum;
 use Photobooth\Enum\ImageFilterEnum;
 use Photobooth\Processor\ImageProcessor;
@@ -159,6 +160,8 @@ try {
                     }
                 }
 
+                // Apply rembg
+                list($imageHandler, $imageResource) = Rembg::process($imageHandler, $vars, $config['rembg'], $imageResource);
                 if ($config['picture']['polaroid_effect']) {
                     $imageHandler->polaroidRotation = $config['picture']['polaroid_rotation'];
                     $imageResource = $imageHandler->effectPolaroid($imageResource);

@@ -1,5 +1,22 @@
 /* eslint n/no-unsupported-features/node-builtins: "off" */
 /* globals photoBooth photoboothTools */
+
+function addCacheBustingParam(url) {
+    const timestamp = new Date().getTime();
+
+    if (url.includes('?')) {
+        return `${url}&t=${timestamp}`;
+    }
+
+    return `${url}?t=${timestamp}`;
+}
+
+function getRootProperty(property) {
+    const root = document.documentElement;
+    const style = getComputedStyle(root);
+    return style.getPropertyValue(property).trim();
+}
+
 const photoboothPreview = (function () {
     // vars
     const CameraDisplayMode = {
@@ -12,14 +29,6 @@ const photoboothPreview = (function () {
             NONE: 'none',
             DEVICE: 'device_cam',
             URL: 'url'
-        },
-        webcamConstraints = {
-            audio: false,
-            video: {
-                width: config.preview.videoWidth,
-                height: config.preview.videoHeight,
-                facingMode: config.preview.camera_mode
-            }
         },
         api = {};
 
@@ -66,6 +75,30 @@ const photoboothPreview = (function () {
 
             return;
         }
+
+        const videoWidthDefault = config.preview.videoWidth;
+        const videoHeightDefault = config.preview.videoHeight;
+        let videoWidth = videoWidthDefault;
+        let videoHeight = videoHeightDefault;
+
+        // Support diffrent preview video sizes for collage mode
+        if (photoBooth.photoStyle === 'collage') {
+            if (config.preview.videoWidth_collage > 0) {
+                videoWidth = config.preview.videoWidth_collage;
+            }
+            if (config.preview.videoHeight_collage > 0) {
+                videoHeight = config.preview.videoHeight_collage;
+            }
+        }
+
+        const webcamConstraints = {
+            audio: false,
+            video: {
+                width: videoWidth,
+                height: videoHeight,
+                facingMode: config.preview.camera_mode
+            }
+        };
 
         getMedia
             .call(navigator.mediaDevices, webcamConstraints)
@@ -163,8 +196,8 @@ const photoboothPreview = (function () {
                 } else if (config.preview.mode === PreviewMode.URL.valueOf()) {
                     photoboothTools.console.logDev('Preview: Preview at countdown from URL.');
                     setTimeout(function () {
+                        url.attr('src', addCacheBustingParam(getRootProperty('--background-preview')));
                         url.show();
-                        url.addClass('streaming');
                     }, config.preview.url_delay);
                 }
                 break;
@@ -175,8 +208,8 @@ const photoboothPreview = (function () {
                 } else if (config.preview.mode === PreviewMode.URL.valueOf()) {
                     photoboothTools.console.logDev('Preview: Preview from URL.');
                     setTimeout(function () {
+                        url.attr('src', addCacheBustingParam(getRootProperty('--background-preview')));
                         url.show();
-                        url.addClass('streaming');
                     }, config.preview.url_delay);
                 }
                 break;
@@ -196,13 +229,14 @@ const photoboothPreview = (function () {
     };
 
     api.stopVideo = function () {
-        loader.css('--stage-background', config.colors.background_countdown);
+        loader.css('--stage-background', 'var(--background-countdown-color)');
         if (api.stream) {
-            api.stream.getTracks()[0].stop();
+            const tracks = api.stream.getTracks();
+            tracks.forEach((track) => track.stop());
             api.stream = null;
         }
-        url.removeClass('streaming');
         url.hide();
+        url.attr('src', '');
         video.hide();
         pictureFrame.hide();
         collageFrame.hide();

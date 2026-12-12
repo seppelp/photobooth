@@ -9,7 +9,11 @@ class PathUtility
 {
     public static function getRootPath(): string
     {
-        $path = realpath(__DIR__ . '/../../');
+        static $path = null;
+
+        if ($path === null) {
+            $path = realpath(__DIR__ . '/../../');
+        }
         if ($path === false) {
             throw new InvalidArgumentException('Rootpath could not be resolved.');
         }
@@ -90,16 +94,16 @@ class PathUtility
         }
 
         $absolutePath = self::isAbsolutePath($filePath) ? $filePath : self::getAbsolutePath($filePath);
-        if (file_exists($absolutePath)) {
+        if (is_readable($absolutePath)) {
             return $absolutePath;
         }
 
         $altPath1 = $_SERVER['DOCUMENT_ROOT'] . $filePath;
         $altPath2 = $_SERVER['DOCUMENT_ROOT'] . '/' . $filePath;
 
-        if (file_exists($altPath1)) {
+        if (is_readable($altPath1)) {
             return $altPath1;
-        } elseif (file_exists($altPath2)) {
+        } elseif (is_readable($altPath2)) {
             return $altPath2;
         }
 

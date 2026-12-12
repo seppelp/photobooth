@@ -20,6 +20,8 @@ function handleDebugPanel(string $content, array $config): string|false
             return readFileContents(PathUtility::getAbsolutePath('var/log/synctodrive.log'));
         case 'nav-remotestoragelog':
             return readFileContents(PathUtility::getAbsolutePath('var/log/remotestorage.log'));
+        case 'nav-rembglog':
+            return readFileContents(PathUtility::getAbsolutePath('var/log/rembg.log'));
         case 'nav-myconfig':
             echo implode("\n", showConfig($config));
             return json_encode('');
@@ -107,7 +109,7 @@ function read_csv(string $path_to_csv_file, array &$result): bool
         return false;
     }
 
-    while (false !== ($data = fgetcsv($handle, null, ','))) {
+    while (false !== ($data = fgetcsv($handle, null, ',', '\\'))) {
         $result[] = $data;
     }
 

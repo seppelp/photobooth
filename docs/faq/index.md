@@ -23,7 +23,8 @@ sudo gpasswd -a www-data video
 reboot
 ```
 
-Once done you need to adjust the configuration. Open the admin panel in your browser [localhost/admin](http://localhost/admin) and make the following changes:
+Once done you need to adjust the configuration. Open the admin panel in your browser  [localhost/admin](http://localhost/admin) (or [localhost/photobooth/admin](http://localhost/photobooth/admin)) and
+make the following changes:
 
 **"Take picture command on Pi OS based on bookworm":**
 
@@ -66,14 +67,14 @@ sudo rm /var/www/html/admin/config.json
 
 ## How do I change the configuration?
 
-Open `http://localhost/admin` in your Webbrowser and change the configuration for your personal needs.
+Open `http://localhost/admin` in your Webbrowser (or `http://localhost/photobooth/admin`) and change the configuration for your personal needs.
 Changed options are stored inside `config/my.config.inc.php` to prevent sharing personal data on Github by accident and to make an update of Photobooth easier.
 
 ---
 
 ## How to change the language?
 
-Open `http://localhost/admin` in your Webbrowser and change the configuration for your personal needs.
+Open `http://localhost/admin` in your Webbrowser (or `http://localhost/photobooth/admin`) and change the configuration for your personal needs.
 
 ---
 
@@ -103,7 +104,9 @@ Open [http://localhost/test/collage.php](http://localhost/test/collage.php) in y
 
 ## How can setup a custom collage design?
 
-In the collage settings you can select the layout `private/collage.json`. This references a file with the given name in the photobooth's `private` folder. This file could be created manually or by using the collage generator at [http://localhost/admin/generator/index.php](http://localhost/admin/generator/index.php) via the button next to it.
+In the collage settings you can select the layout `private/collage.json`. This references a file with the given name in the photobooth's `private` folder. This file could be created manually or by
+using the collage generator at [http://localhost/admin/generator/index.php](http://localhost/admin/generator/index.php) (
+or [http://localhost/photobooth/admin/generator/index.php](http://localhost/photobooth/admin/generator/index.php)) via the button next to it.
 
 Photobooth config **must** be saved again via Admin panel after `private/collage.json` was modified!
 
@@ -226,7 +229,7 @@ gphoto2 --set-config output=Off --capture-image-and-download
 
 ---
 
-## Cromakeying is saving without finishing saving
+## Chromakeying is saving without finishing saving
 
 Checking the browser console you'll see a `413 Request Entity Too Large` error. To fix that you'll have to update your nginx.conf
 
@@ -258,180 +261,13 @@ For example use <a href="https://keycode.info" target="_blank">https://keycode.i
 
     -   Key code which triggers printing: **define**
 
-### Remotebuzzer Hardware Button & LED feature using GPIO connected hardware (Raspberry Pi only)
+### Remotebuzzer Hardware Button & LED feature using GPIO connected hardware
 
-**Important:** Works if you access Photobooth via [http://localhost](http://localhost) or [http://your-ip-adress](#), but accessing via the loopback IP (127.0.0.1) does not work!
+GPIO support was removed in September 2025. With PiOS Bookworm the used sysfs became deprecated which makes the use impossible with its current implementation.
 
-**Broken support on Linux 6.6 Kernel (April 2024):** While PiOS now comes with a Linux 6.6 Kernel Photobooth is not able to handle the GPIO buttons via sysfs. If you're able to downgrade to a Linux 6.1 Kernel you can continue reading and set-up your Raspberry Pi.
+You can still use the trigger via Socket.io or simple web requests (see below).
 
-The **Hardware Button** feature enables to control Photobooth through hardware buttons connected to Raspberry GPIO pins. This works for directly connected screens and as well for WLAN connected screen (i.e. iPad). Configuration takes place in the admin settings - Hardware Button section.
-
-Using the Remotebuzzer feature makes the button action taking effect at the same time on all devices accessing Photobooth!
-
-The Hardware Button functionality supports two separate modes of operation (select via admin panel):
-
--   **Buttons**: Distinct hardware buttons can be connected to distinct GPIOs. Each button will trigger a separate functionality (i.e. take photo).
--   **Rotary Encoder**: A rotary encoder connected to GPIOs will drive the input on the screen. This enables to use the rotary to scroll through the Photobooth UI buttons, and click to select actions.
-
-Both buttons and rotary encoder controls can be combined.
-
-Photobooth will watch Button GPIOs for a PIN_DOWN event - so the hardware button needs to pull the GPIO to ground, for to trigger. This requires the GPIOs to be configured in PULLUP mode - always.
-
-For the **LED Support** GPIOs need to be set as OUTPUT.
-
-#### Troubleshooting / Debugging
-
-**Important: For WLAN connected screens you must make sure to set the IP address of the Remote buzzer server in the admin settings.** The loopback IP (127.0.0.1) does not work, it has to be the exact IP address of the Remote buzzer Server.
-
-Having trouble?
-
--   Set Photobooth loglevel to 1 (or above). (admin screen -> general section)
--   Reload the Photobooth homepage
--   Check the browser developer console for error logs
--   Check the server logs for errors at the Debug panel: [http://localhost/admin/debugpanel](http://localhost/admin/debugpanel)
--   If there is no errors logged but hardware buttons still do not trigger:
-
-    -   GPIO interrupts might be disabled. Check file `/boot/firmware/config.txt` (on PiOS Bullseye and prior `/boot/config.txt`) and remove / disable the following overlay `dtoverlay=gpio-no-irq` to enable interrupts for GPIOs.
-    -   Button GPIOs may not be configured as PULLUP. The configuration for this is done in fie `/boot/firmware/config.txt` (on PiOS Bullseye and prior `/boot/config.txt`) by adding the GPIO numbers in use as follows - you **must reboot** the Raspberry Pi in order to activate changes in this setting.
-
-        ```
-        gpio=5,6,7,8,16,17,20,21,22,26,27=pu
-        ```
-
-    -   LED GPIOs may not be configured as OUTPUT. The configuration for this is done in fie `/boot/firmware/config.txt` (on PiOS Bullseye and prior `/boot/config.txt`) by adding the GPIO numbers in use as follows - you **must reboot** the Raspberry Pi in order to activate changes in this setting.
-
-        ```
-        gpio=9,10,11,12,18,19,23,24,25=op
-        ```
-
--   For the shutdown and reboot buttons to work, `www-data` needs to have the necessary sudo permissions. This is done by the `install-photobooth.sh` script or can be manually added as
-    ```sh
-    cat > /etc/sudoers.d/020_www-data-shutdown << EOF
-    www-data ALL=(ALL) NOPASSWD: /sbin/shutdown
-    EOF
-    ```
-
-As of Photobooth v3, hardware button support is fully integrated into Photobooth. Therefore the `button.py` script has been removed from the distribution. In case you are using this script and for continued backward compatibility please do not activate the Remote Buzzer Hardware Button feature in the admin GUI. Please note that continued backward compatibility is not guaranteed and in case of issues please switch to the integrated functionality.
-
-### Button Support
-
-The server supports up to four connected hardware buttons for the following functionalities:
-
-1. **Picture Button**
-
--   Short button press (default <= 2 sec) will trigger a single picture in Photobooth
--   Long button press (default > 2 sec) will trigger a collage in Photobooth
-
-**Note:**
-
--   If collage is configured with interruption, next button presses will trigger the next collage pictures.
--   If collage is disabled in the admin settings, long button press also triggers a single picture
--   If the collage button is activated (see next), the picture button will never trigger a collage, regardless
-
-2.  **Collage Button**
-
--   Button press will trigger a collage in Photobooth.
-
-**Note:**
-
--   If collage is configured with interruption, next button presses will trigger the next collage pictures.
--   If collage is disabled in the admin settings (Collage section), this button will do nothing.
-
-3. **Shutdown Button**
-
--   This button will initate a safe system shutdown and halt (`shutdown -h now`).
-
-**Note:**
-
--   Hold the button for a defined time to initiate the shut down (defaults to 5 seconds). This can be adjusted in the admin settings.
--   The shutdown button will only trigger if there is currently no action in progress in Photobooth (picture, collage).
-
-4. **Print Button**
-
--   This button will initiate a print of the current picture either from the results screen or the gallery.
-
-5. **Reboot Button**
-
--   This button will initate a safe system shutdown and halt (`shutdown -r now`).
-
-6. **Video Button**
-
--   This button will initiate the recording of a short video.
-
-7. **Custom Button**
-
--   Button press will trigger a single picture in Photobooth
-
-8. **Move2USB Button**
-
--   This button will initiate the copy/move of all pictures an videos (jpg, gif und mp4) to a USB-thumb.
--   In the admin panel you can choose between disabled, copy and move.
-
-After any button is triggered, all hardware button remain disabled until the action (picture / collage) completed. Once completed, the hardware buttons re-arms / are active again.
-
-The wiring layout is
-
-```
-Button            Raspberry
-
-Picture     ---   GPIO 21
-Collage     ---   GPIO 20
-Custom      ---   GPIO  5
-Video       ---   GPIO  7
-Shutdown    ---   GPIO 16
-Print       ---   GPIO 26
-Reboot      ---   GPIO  8
-Move2USB    ---   GPIO  6
-All         ---   GND
-```
-
-#### Rotary Encoder
-
-A rotary encoder (i.e. [KY-040](https://sensorkit.en.joy-it.net/index.php?title=KY-040_Rotary_encoder)) is connected to the GPIOs. Turning the rotary left / right will navigate through the currently visible set of buttons on the screen. Button press on the rotary will activate the currently highlighted button in Photobooth.
-
-The wiring layout is
-
-```
-Rotary
-Encoder    Raspberry
-
-CLK  ---   GPIO 27
-DT   ---   GPIO 17
-BTN  ---   GPIO 22
-+    ---   3V3
-GND  ---   GND
-```
-
-#### LED Support
-
-LED's can be used to show the current status of remotebuzzer server actions.
-
-The wiring layout is
-
-```
-LED                   Raspberry
-
-Photolight      ---   GPIO 25
-Picture LED     ---   GPIO 19
-Collage LED     ---   GPIO 12
-Custom LED      ---   GPIO 24
-Video LED       ---   GPIO  9
-Shutdown LED    ---   GPIO 23
-Reboot LED      ---   GPIO 18
-Print LED       ---   GPIO 10
-Move2USB LED    ---   GPIO 11
-```
-
-#### Known limitations:
-
--   Delete Picture: in order to be able to access the Delete button through rotary control, please activate admin setting General -> "Delete images without confirm request"
-
-The following elements are currently not supported and not accessible through rotary control navigation
-
--   Full Screen Mode button: Looks like modern browser only allow to change to full screen mode upon user gesture. It seems not possible to change to full-screen using Javascript.
--   Photoswipe download button: Not needed for Rotary Control. (well, if you can come up with a decent use-case, let us know).
-
-### Remote trigger using Socket.io (experimental)
+### Remote trigger using Socket.io
 
 The trigger server controls and coordinates sending commands via socket.io to the photobooth client. Next to a hardware button, any socket.io client can connect to the trigger server over the network, and send a trigger command. This gives full flexibility to integrate other backend systems for trigger signals.
 
@@ -441,14 +277,18 @@ The trigger server controls and coordinates sending commands via socket.io to th
 
 ### Remote trigger using simple web requests
 
-_Note: This feature depends on the experimental Socket.io implementation and needs option `Hardware Button` - `Enable Hardware Buttons` to be active._
+_Note: This feature depends on the Socket.io implementation and needs option `Hardware Button` - `Enable Hardware Buttons` to be active and `Hardware Button` - `Remote buzzer Server IP`  must be defined ._
 
-Simple `GET` requests can be used to trigger single pictures or collages. Those endpoints can be found under `http://[Photobooth IP]:[Hardware Button Server Port]` where:
+Photobooth can start the Remotebuzzer server and does not depend on a different device running the Socket.io Server.
 
--   `[Photobooth IP]` needs to match the configured value under `General` - `IP address of the Photobooth web server` and
+To start the Remotebuzzer server with Photobooth, you must enable `Hardware Button` - `Start remote buzzer Server` from Adminpanel.
+
+If Photobooth is running the implemented Remotebuzzer server, simple `GET` requests can be used to trigger different actions. Those endpoints can be found under `http://[Hardware Button Server IP]:[Hardware Button Server Port]` where:
+
+-   `[Hardware Button Server IP]` needs to match the value from `Hardware Button` - `Remote buzzer Server IP` (same IP as your Photobooth) and
 -   `[Hardware Button Server Port]` the value from `Hardware Button` - `Enable Hardware Buttons`
 
-The available endpoints, depending on enabled features and hardware button options, are:
+The available endpoints of Photobooths Remotebuzzer server, depending on enabled features and hardware button options, are:
 
 -   `[Base Url]/` - Simple help page with all available endpoints
 -   `[Base Url]/commands/start-picture` - Triggers a single picture
@@ -461,9 +301,20 @@ The available endpoints, depending on enabled features and hardware button optio
 -   `[Base Url]/commands/rotary-cw` - Focus next element
 -   `[Base Url]/commands/rotary-ccw` - Focus previous element
 -   `[Base Url]/commands/rotary-btn-press` - Triggers a click action
--   `[Base Url]/commands/'start-move2usb` - Trigger picture move to USB
+-   `[Base Url]/commands/start-move2usb` - Trigger picture move to USB
 
-These trigger URLs can be used for example with [myStrom WiFi Buttons](https://mystrom.com/wifi-button/) or [Shelly Buttons](https://shelly.cloud/products/shelly-button-1-smart-home-automation-device/) (untested).
+These trigger URLs can be used for example with [myStrom WiFi Buttons](https://mystrom.com/wifi-button/) or [Shelly Buttons](https://shelly.cloud/products/shelly-button-1-smart-home-automation-device/), but also using a ESP32/ESP8266 or other micro controllers like the Raspberry Pi Pico / Pico W is possible.
+
+### Setup a ESP32 / ESP8266 for simple web request
+Example Projects:
+
+- [https://github.com/PhotoboothProject/photobooth-ino](https://github.com/PhotoboothProject/photobooth-ino) (requires Photobooths Remotebuzzer Server to be running, contributions welcome)
+
+### Setup an Raspberry Pi Pico / Pico W for simple web request
+Example Projects:
+
+- [https://github.com/frogro/PhotoboothProject_Pico_as_HID_Button_and_rotary_encoder](https://github.com/frogro/PhotoboothProject_Pico_as_HID_Button_and_rotary_encoder)
+- [https://github.com/frogro/PhotoboothProject_Pico_W_as_remote_button_and_rotary_encoder](https://github.com/frogro/PhotoboothProject_Pico_W_as_remote_button_and_rotary_encoder)
 
 ### Installation steps for myStrom WiFi Button
 
@@ -474,9 +325,27 @@ These trigger URLs can be used for example with [myStrom WiFi Buttons](https://m
     curl --location -g --request POST http://[Button IP]/api/v1/action/long --data-raw get://[Photobooth IP]:[Hardware Button Server Port]/commands/start-collage
     ```
 
+### Remotebuzzer trouble shooting
+
+#### Important Notes
+Using the Remotebuzzer feature takes effect at the same time on all devices accessing Photobooth! If you trigger a picture, every connected client gets the signal to capture.
+
+Works if you access Photobooth via [http://localhost](http://localhost) or [http://your-ip-adress](#), but accessing via the loopback IP (127.0.0.1) does not work!
+
+#### Debugging
+- Set Photobooth loglevel to 1 (or above). (admin panel -> general section) and save your configuration
+- Reload the Photobooth homepage
+- Check the browser developer console for error logs
+- Check the server logs for errors at the Debug panel: [http://localhost/admin/debugpanel](http://localhost/admin/debugpanel) (
+  or [http://localhost/photobooth/admin/debugpanel](http://localhost/photobooth/admin/debugpanel)).
+
 ---
 
 ## How do I enable Kiosk Mode to automatically start Photobooth in full screen?
+
+Please run the [Photobooth Setup Wizard](../install/setup_wizard):
+
+- 7 Misc --> 1 Autostart and shortcut
 
 ### Autostart on Pi OS Bookworm
 
@@ -528,9 +397,21 @@ The flag `--use-gl=egl` might only be needed on a Raspberry Pi to avoid a white 
 
 ## How to hide the mouse cursor, disable screen blanking and screen saver?
 
-**Pi OS bookworm**
+**Note:** Applications like _unclutter_ don't work on Wayland!
 
-Applications like _unclutter_ don't work on Wayland.
+### Pi OS trixie
+
+To hide the mouse cursor we can rename the icon to hide it:
+```
+sudo mv /usr/share/icons/PiXtrix/cursors/left_ptr /usr/share/icons/PiXtrix/cursors/left_ptr.bak
+```
+
+To make the mouse cursor visible again we need to rename it back to it's original name:
+```
+sudo mv /usr/share/icons/PiXtrix/cursors/left_ptr.bak /usr/share/icons/PiXtrix/cursors/left_ptr
+```
+
+### Pi OS bookworm
 
 To hide the mouse cursor we can rename the icon to hide it:
 ```
@@ -542,11 +423,11 @@ To make the mouse cursor visible again we need to rename it back to it's origina
 sudo mv /usr/share/icons/PiXflat/cursors/left_ptr.bak /usr/share/icons/PiXflat/cursors/left_ptr
 ```
 
-**Pi OS Bullseye and prior only**
+### Pi OS Bullseye and X11 environment
 
 There are two options to hide the cursor on Pi OS Bullseye and prior. The first approach allows you to show the cursor for a short period of time (helpful if you use a mouse and just want to hide the cursor of some time of inactivity), or to hide it permanently.
 
-### Solution A
+#### Solution A
 
 To hide the Mouse Cursor we'll use "unclutter":
 
@@ -576,7 +457,7 @@ and add the following lines:
 # Photobooth End
 ```
 
-### Solution B
+#### Solution B
 
 If you are using LightDM as display manager, you can edit `/etc/lightdm/lightdm.conf` to hide the cursor permanently. Just add `xserver-command=X -nocursor` to the end of the file.
 
@@ -595,7 +476,7 @@ If you like to have the same preview independent of the device you access Photob
 Make sure to have a stream available you can use (e.g. from your Webcam, Smartphone Camera or Raspberry Pi Camera)
 
 -   Admin panel config _"Preview mode"_: `from URL`
--   Admin panel config _"Preview-URL"_ example (add needed IP address instead): `url(http://192.168.0.2:8081)`
+-   Admin panel config _"Preview-URL"_ example (add needed IP address instead): `http://192.168.0.2:8081`
 
 **Note**
 
@@ -607,27 +488,22 @@ Make sure to have a stream available you can use (e.g. from your Webcam, Smartph
 
 If you want to use a stream from your DSLR or Pi Camera, install go2rtc and setup needed service to use.
 
-go2rtc can be accessed at `http://localhost:1984`. Use `url("http://localhost:1984/api/stream.mjpeg?src=photobooth")` as _"Preview-URL"_ (replace `localhost` with Photobooths IP for remote access).
+go2rtc can be accessed at `http://localhost:1984`. Use `http://localhost:1984/api/stream.mjpeg?src=photobooth` as _"Preview-URL"_ (replace `localhost` with Photobooths IP for remote access).
 To be able to also capture images you need to adjust the capture command.
 _"Commands"_: _"Take picture command"_: `capture %s`
 
 For preview via DSLR first make sure `gphoto2 --capture-movie` works via terminal, for PiCamera make sure `rpicam-vid` or `libcamera-vid` works via terminal.
 
-Install go2rtc preview service:
-```sh
-wget -O install-go2rtc-preview.sh https://raw.githubusercontent.com/PhotoboothProject/photobooth/dev/scripts/install-go2rtc-preview.sh
-sudo bash install-go2rtc-preview.sh
-```
+Install go2rtc preview service running the [Photobooth Setup Wizard](../install/setup_wizard):
 
-Follow the instructions and choose your variant to install.
+- 4 go2rtc --> choose your variant to install
 
-**Note:** go2rtc does not work in v1.9.3 and v1.9.4 for Pi Camera!
-
-Once installed successfully reboot your device and adjust your Photobooth config as mentioned above.
+Once installed successfully reboot your device and adjust your Photobooth config as mentioned above or open [http://localhost/admin/captureconfig.php](http://localhost/admin/captureconfig.php) (
+or [http://localhost/photobooth/admin/captureconfig.php](http://localhost/photobooth/admin/captureconfig.php)) to apply the default suggested configuration automatically.
 
 **Note:**
-
-For PiCamera default width is set to _2304px_ and height to _1296px_ for the preview stream generation. If needed, adjust the width and height inside `/etc/go2rtc.yaml` (needs root access!) to your personal needs.
+- go2rtc does not work in v1.9.3 and v1.9.4 for Pi Camera!
+- For PiCamera default width is set to _2304px_ and height to _1296px_ for the preview stream generation. If needed, adjust the width and height inside `/etc/go2rtc.yaml` (needs root access!) to your personal needs.
 
 ### Preview _"from device cam"_ (no remote preview)
 
@@ -654,12 +530,9 @@ The underlying libery of `gphoto2 CLI` is `libgphoto` and it can be accessed usi
 
 **From Photobooth v4.1.0 a preview from DSLR depends on the _"Preview from device cam"_ config**
 
-To use `gphoto-python`, first execute the `install-gphoto-python.sh` if you have not already installed "a service to set up a virtual webcam that gphoto2 can stream video to" while using the Photobooth installer on initial installation:
+To use `gphoto-python`, first execute the hotobooth Setup Wizard](../install/setup_wizard).
 
-```sh
-wget -O install-gphoto-python.sh https://raw.githubusercontent.com/PhotoboothProject/photobooth/dev/scripts/install-gphoto-python.sh
-sudo bash install-gphoto-python.sh
-```
+- 5 gphoto2 webcam --> install with service (recommended) or cronjob
 
 Change your Photobooth configuration:
 
@@ -707,10 +580,10 @@ or on subfolder installation of Photobooth
 python3 /var/www/html/photobooth/api/cameracontrol.py --help
 ```
 
-If you want to keep your images on the camera you need to use the same `capturetarget` config as when you were using `gphoto CLI` (see "How to keep pictures on my Camera using gphoto2?"). Set the config on the preview command like this:
+If you want to keep your images on the camera you need to use the same `capturetarget` config as when you were using `gphoto CLI` (see "How to keep pictures on my Camera using gphoto2?"). Set the config on the capture command like this:
 
 ```sh
-python3 cameracontrol.py --set-config capturetarget=1
+python3 cameracontrol.py --set-config capturetarget=1 --capture-image-and-download %s
 ```
 
 If you get errors from Photobooth and want to get more information try to run the preview command manually. The script is in Photobooth's `api` folder. To do so end all running services that potentially try to access the camera with `killall gphoto2` and `killall python3` (if you added any other python scripts manually you might have to be a bit more selective than this command).
@@ -782,7 +655,8 @@ If you're still having trouble feel free to join us at Telegram to get further s
 
 Yes you can. Using the file uploader you can add your video into the `/private/videos/background` folder.
 
-Once done go to [User interface](http://localhost/admin/#userinterface), switch from `image` to `video` as background and choose your video in "Background video path".
+Once done go to [User interface](http://localhost/admin/#userinterface) (or [User interface](http://localhost/photobooth/admin/#userinterface)), switch from `image` to `video` as background and choose
+your video in "Background video path".
 
 You can also use a youtube video/livestream!\
 In the background video path put the link pulled from youtube. Note that the link should be in the following format: `https://www.youtube.com/embed/<video_id>`.\
@@ -870,16 +744,10 @@ Take a look for "Loaded Configuration File" to get the path of your php.ini, you
 
 ## Automatic picture syncing to USB stick
 
-This feature will automatically and in regular intervals copy (sync) new pictures to a plugged-in USB stick. Currently works on Raspberry PI OS only.
+This feature will automatically and in regular intervals copy (sync) new pictures to a plugged-in USB stick
 
-Use the `install-photobooth.sh` script to get the operating system setup in place.
-
-**Note:** If you have declined the question to enable the USB sync file backup while running the `install-photobooth.sh` you need to run the following commands to get the operating system setup done:
-
-```sh
-wget -O enable-usb-sync.sh https://raw.githubusercontent.com/PhotoboothProject/photobooth/dev/scripts/enable-usb-sync.sh
-sudo bash enable-usb-sync.sh -username='<YourUsername>'
-```
+Use the Photobooth Setup Wizatd to get the operating system setup in place.
+- 6. Permissions -> USB Sync policy
 
 The target USB device is selected through the admin panel.
 
@@ -887,7 +755,8 @@ A USB drive / stick can be identified either by the USB stick label (e.g. `photo
 
 Pictures will be synced to the USB stick matched by the pattern, as long as it is mounted (aka USB stick is plugged in)
 
-Debugging: Check the server logs for errors at the Debug panel: [http://localhost/admin/debugpanel](http://localhost/admin/debugpanel)
+Debugging: Check the server logs for errors at the Debug panel: [http://localhost/admin/debugpanel](http://localhost/admin/debugpanel) (
+or [http://localhost/photobooth/admin/debugpanel](http://localhost/photobooth/admin/debugpanel)).
 
 ---
 
@@ -973,19 +842,6 @@ and enter/adjust the @chromium-browser entries as followed (adjust the value _19
 
 ---
 
-## How to administer CUPS remotely using the web interface?
-
-By default the CUPS webinterface can only be accessed via [http://localhost:631](http://localhost:631) from your local machine.
-
-To remote access CUPS from other clients you need to run the following commands:
-
-```sh
-sudo cupsctl --remote-any
-sudo /etc/init.d/cups restart
-```
-
----
-
 ## How does the connection to the FTP server work?
 
 The connection to the FTP server needs 4 distinct properties.
@@ -1025,9 +881,11 @@ In the end you can enable the `delete` functionality that will delete photos (an
 
 There's different reasons if you get the error "Something went wrong. Please try it again. Photobooth reloads automatically." while taking an image.
 
-First of all, please set the **Loglevel** to **2** via admin panel (GENERAL section, [http://localhost/admin](http://localhost/admin)) and try again. You'll still see the error message, but we make sure to log enough information to see what's wrong.
+First of all, please set the **Loglevel** to **2** via admin panel (GENERAL section, [http://localhost/admin](http://localhost/admin)
+or [http://localhost/photobooth/admin](http://localhost/photobooth/admin)) and try again. You'll still see the error message, but we make sure to log enough information to see what's wrong.
 
-Now open the Debug panel ([http://localhost/admin/debugpanel](http://localhost/admin/debugpanel)) and check the Photobooth log for error messages. You should see something like this:
+Now open the Debug panel ([http://localhost/admin/debugpanel](http://localhost/admin/debugpanel) or [http://localhost/photobooth/admin/debugpanel](http://localhost/photobooth/admin/debugpanel))) and
+check the Photobooth log for error messages. You should see something like this:
 
 ```
 2023-01-03T08:34:37+01:00:
@@ -1059,177 +917,9 @@ Array
 )
 ```
 
-Most of the time the error messages are self explained (in our case no camera was detected, the cable wasn't plugged in), if you're still having trouble you can check the following information about possible known problems.
+Most of the time the error messages are self explained (in our case no camera was detected, the cable wasn't plugged in), if you're still having trouble you can check the troubleshooting section.
 
-## GPhoto2 troubleshooting
-
-Please note, that GPhoto2 is an own software we can use to take images via Photobooth. The full documentation can be found at [http://www.gphoto.org/doc/](http://www.gphoto.org/doc/).
-
-**Here are some general known problems you should know about:**
-
-Make sure "Image capture" is supported by GPhoto2 for your camera ([http://gphoto.org/proj/libgphoto2/support.php](http://gphoto.org/proj/libgphoto2/support.php))
-
-Try another camera mode.
-
--   Sometimes not every camera mode is supported by GPhoto2.
-
-Make sure your camera is set to "JPEG/JPG only", Photobooth isn't able to use RAW images.
-
--   Reducing the image quality on your camera can have a positive effect to the performance - especially on low end hardware like a Raspberry Pi.
-
-Disable the auto-focus.
-
--   GPhoto2 won't be able to take a picture if your camera can't find a focus.
-
-Turn off the WiFi of your camera (if available).
-
--   There might be issues on the connection if WiFi is turned on on your camera.
-
-Make sure a SD-Card is inserted into the camera.
-
--   GPhoto2 sometimes has trouble to trigger an image if no SD-Card is inserted.
-
-Make sure pictures aren't taken into the RAM of the camera.
-
--   Sometimes we need to define the Capturetarget to the memory card manually. To find out the right capturetarget type the following into your terminal and press enter:
-
-```
-gphoto2 --get-config capturetarget
-```
-
-Your output will look like this:
-
-```
-pi@raspberrypi:~ $ gphoto2 --get-config capturetarget
-Label: Capture Target
-Readonly: 0
-Type: RADIO
-Current: Internal RAM
-Choice: 0 Internal RAM
-Choice: 1 Memory card   <--- !!!
-```
-
-Adjust your take picture command via adminpanel accordingly:
-
-```
-gphoto2 --set-config capturetarget=1 --capture-image-and-download --filename=%s
-```
-
-### Hardware issues
-
-Enough power on the USB port?
-
-Defect USB cable?
-
-### Permission problem
-
-It's easy to check if there's an issue with the permissions. The Photobooth installer takes care about needed permissions and shouldn't be a thing.
-
-Sometimes permission can be wrong after an update.
-
-Open your terminal and try to take an image:
-
-```
-gphoto2 --capture-image-and-download --filename=test.jpg
-```
-
-Everything works?
-
--   **No**: Please again read previous information.
--   **Yes**: let's test further!
-
-Now try to take an image as "www-data" User:
-
-```
-cd /var/www/html
-sudo -u www-data -s
-gphoto2 --capture-image-and-download --filename=test.jpg
-```
-
-Everything working?
-
--   **Yes**: Check your Photobooth configuration for issues. Maybe reset the config to restore the default settings.
--   **No**: It looks like there's an issue with the permissions! But we can fix that!
-
-Set the ownership for Photobooth to the "www-data" User:
-
-```
-sudo chown -R www-data:www-data /var/www/
-```
-
-Also make sure the "www-data" User is able to access the USB device (reboot required!):
-
-```
-sudo gpasswd -a www-data plugdev
-reboot
-```
-
-Everything working?
-
--   **No**: The camera might be claimed by a different process. The gvfs-gphoto2-volume-monitor is known to cause trouble and shouldn't be executed.
-    The Photobooth installer should take care about it, but maybe something went wrong and we should change it manually (reboot required!):
-
-```
-sudo chmod -x /usr/lib/gvfs/gvfs-gphoto2-volume-monitor
-reboot
-```
-
-Does it work?
-
--   **No**: Try updating gphoto2 and libgphoto. Run the following commands to install latest development version of gphoto2 and libgphoto:
-
-```
-wget -O gphoto2-updater.sh https://raw.githubusercontent.com/gonzalo/gphoto2-updater/master/gphoto2-updater.sh
-wget -O .env https://raw.githubusercontent.com/gonzalo/gphoto2-updater/master/.env
-chmod +x gphoto2-updater.sh
-sudo ./gphoto2-updater.sh --development
-sudo chmod -x /usr/lib/gvfs/gvfs-gphoto2-volume-monitor
-reboot
-```
-
-Now try again! Does it work?
-
--   **No**: Sorry, we're am almost out of ideas! Please check the special notes below and feel free to contact us at [Telegram](https://t.me/PhotoboothGroup) if you still have issues.
-
-### Special notes
-
-#### Alternative capture commands
-
-```sh
-gphoto2 --trigger-capture --wait-event-and-download=FILEADDED --filename=%s
-```
-
-or
-
-```sh
-gphoto2 –-wait-event=300ms –-capture-image-and-download –-filename=%s
-```
-
-or with ` --set-config output=Off`
-
-```sh
-gphoto2 --set-config output=Off --trigger-capture --wait-event-and-download=FILEADDED --filename=%s
-```
-
-or
-
-```sh
-gphoto2 --set-config output=Off –-wait-event=300ms –-capture-image-and-download –-filename=%s
-```
-
-#### Canon EOS 1300D
-
-Capture command:
-```sh
-gphoto2 –-wait-event=300ms –-capture-image-and-download –-filename=%s
-```
-
-#### Canon EOS 2000D
-
-Capture command:
-```sh
-gphoto2 --set-config output=Off --trigger-capture --wait-event-and-download=FILEADDED --filename=%s
-```
+---
 
 ## How to upload pictures to a remote server after picture has been taken?
 
@@ -1277,7 +967,8 @@ You can now use the URL with which you can access your remote server from the in
 ## How to use the image randomizer
 
 To use the image randomizer images must be placed inside private/images/{folderName}.
-For hassle-free (ssh/sftp-free) upload, you may want to use the integrated images uploader: [http://localhost/admin/upload](http://localhost/admin/upload).
+For hassle-free (ssh/sftp-free) upload, you may want to use the integrated images uploader: [http://localhost/admin/upload](http://localhost/admin/upload) (
+or [http://localhost/photobooth/admin/upload](http://localhost/photobooth/admin/upload)).
 
 ### Use for PICTURE FRAMES:
 
@@ -1301,3 +992,126 @@ For hassle-free (ssh/sftp-free) upload, you may want to use the integrated image
 -   Replace _"localhost"_ with your IP-Adress.
 -   Same thing can be applied for collage_placeholderpath so a random holder image takes place.
 -   You can specify a diffrent {FrameFolder} for collage frames if needed.
+
+---
+
+## How to use Magic Greenscreen (AI Background Removal)
+
+Magic Greenscreen is a feature that uses AI to automatically remove backgrounds from photos, creating professional-looking images with transparent or custom backgrounds. This feature is powered by the rembg library and requires Python 3.
+
+### Prerequisites
+
+- Python: >=3.10, <3.14
+- Internet connection for initial setup
+- Sufficient disk space (approximately 200MB for the AI model)
+
+### Installation
+
+1. **Download and run the the [Photobooth Setup Wizard](../install/setup_wizard)**
+
+   Choose __8 Rembg Setup__
+
+   This script will:
+   - Check for Python 3 and required packages
+   - Create a virtual environment in `/var/www/rembg/rembg_venv`
+   - Install rembg and its dependencies (PIL, onnxruntime)
+   - Verify the installation
+   - start rembg server via a system service on port 7000 (API endpoints are used by Photobooth), access rembg server at [localhost:7000](http://localhost:7000)).
+
+### Configuration
+
+1. **Open the Admin Panel:**
+   Navigate to [http://localhost/admin](http://localhost/admin) (or [http://localhost/photobooth/admin](http://localhost/photobooth/admin))
+
+2. **Enable Magic Greenscreen:**
+   - Go to the "Magic Greenscreen" section (positioned between "Custom" and "Gallery")
+   - Check "Remove background" to enable the feature
+   - Optionally configure:
+     - **Background image:** Path to a custom background image (leave empty for transparent background)
+     - **AI model:** Choose the AI model (default: u2net)
+     - **Alpha matting:** Enable for better edge quality
+     - **Alpha matting thresholds:** Fine-tune edge detection (advanced users)
+     - **Post-processing:** Enable for improved results
+
+3. **Save Configuration:**
+   Click the "Save" button in the admin panel
+
+### Usage
+
+Once enabled, Magic Greenscreen will automatically process photos after they are taken:
+
+1. Take a photo as usual using the photobooth
+2. The AI will automatically remove the background
+3. The processed image will be saved with a transparent or custom background
+4. Both original and processed images are available in the gallery
+
+### Supported Formats
+
+- Input: JPEG, PNG, and other common image formats
+- Output: PNG (for transparency) or JPEG (with custom background)
+
+### Performance Notes
+
+- Processing is performed on the CPU, it requires faster hardware to achieve optimal performance (not recommended for Raspberry Pi 4 or older)
+- First processing may take longer as the AI model loads
+- Processing time depends on image size and complexity
+- Processing happens after photo capture and doesn't delay the user experience
+
+### Troubleshooting
+
+First, make sure the rembg server is avalable ([localhost:7000](http://localhost:7000)).
+
+In case you're unable to access the rembg server, check the rembg server status:
+```
+sudo systemctl status rembg.service
+```
+
+#### "rembg virtual environment not found" error
+- Ensure the installation completed successfully
+
+#### Processing fails or takes too long
+- Check available disk space
+- Verify internet connection (some models may require online access)
+- Check server logs in the debug panel: [http://localhost/admin/debug](http://localhost/admin/debugpanel) (
+  or [http://localhost/photobooth/admin/debugpanel](http://localhost/photobooth/admin/debugpanel)).
+
+#### Background not removed properly
+- Try a different AI model (u2net, u2netp, u2net_cloth_seg)
+- Enable alpha matting for better edge detection
+- Adjust alpha matting thresholds
+- Ensure good lighting and contrast in the original photo
+
+#### Memory issues
+- Disable post-processing if memory is limited
+- Consider using a more powerful device
+
+### Advanced Configuration
+
+For advanced users, you can modify the rembg processing parameters:
+
+- **AI Models:**
+  -   `u2net`: General purpose (default)
+  -   `u2netp`: Portrait optimized
+  -   `u2net_cloth_seg`: Clothing segmentation
+  -   `silueta`: Simple backgrounds
+  -   `isnet`: High quality
+
+- **Alpha Matting:** Improves edge quality around hair and fine details
+- **Post-processing:** Applies additional smoothing and refinement
+
+### File Locations
+
+- Virtual environment: `/var/www/rembg/rembg_venv`
+- Processed images: `/var/www/html/data/images/` (with background removed)
+- Installation and uninstall: Run the [Photobooth Setup Wizard](../install/setup_wizard)
+
+### Updating
+
+To update rembg to the latest version:
+
+```
+source /var/www/rembg/rembg_venv/bin/activate
+pip install --upgrade rembg
+```
+
+For additional support, check the Photobooth logs.

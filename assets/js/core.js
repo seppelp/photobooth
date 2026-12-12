@@ -99,7 +99,7 @@ const photoBooth = (function () {
     };
 
     api.reset = function () {
-        loader.css('--stage-background', config.colors.background_countdown);
+        loader.css('--stage-background', 'var(--background-countdown-color)');
         loader.removeClass('stage--active');
         loaderButtonBar.empty();
         loaderMessage.empty();
@@ -201,16 +201,18 @@ const photoBooth = (function () {
 
             return new Promise((resolve) => {
                 const stop =
-                    seconds > parseInt(config.preview.stop_time, 10)
-                        ? seconds - parseInt(config.preview.stop_time, 10)
-                        : seconds;
+                    parseInt(config.preview.stop_time, 10) > seconds ? 0 : parseInt(config.preview.stop_time, 10);
+                photoboothTools.console.logDev('Preview: core: stop at ' + stop);
                 const interval = setInterval(() => {
-                    const numberElement = document.createElement('div');
-                    numberElement.classList.add('countdown-number');
-                    numberElement.textContent = Number(seconds).toString();
-                    api.countdown.element.innerHtml = '';
-                    api.countdown.element.appendChild(numberElement);
-
+                    photoboothTools.console.logDev('Preview: core: countdown seconds ' + seconds);
+                    api.countdown.element.innerHTML = '';
+                    if (seconds > 0) {
+                        // dont show the 0 as countdown number
+                        const numberElement = document.createElement('div');
+                        numberElement.classList.add('countdown-number');
+                        numberElement.textContent = Number(seconds).toString();
+                        api.countdown.element.appendChild(numberElement);
+                    }
                     if (config.sound.enabled && config.sound.countdown_enabled) {
                         const soundfile = photoboothTools.getSound('counter-' + Number(seconds).toString());
                         if (soundfile !== null) {
@@ -221,19 +223,21 @@ const photoBooth = (function () {
                         }
                     }
 
-                    seconds--;
-
-                    if (seconds === stop && config.commands.preview_kill && !config.preview.camTakesPic) {
+                    // stop second hit
+                    if (seconds === stop && !config.preview.camTakesPic) {
                         photoboothTools.console.logDev('Preview: core: stopping preview at countdown.');
                         photoboothPreview.stopPreview();
                     }
 
-                    if (seconds < 0) {
-                        api.countdown.destroy();
-                        clearInterval(interval);
+                    // after 1 is faded out, on second 0
+                    if (seconds <= 0) {
                         photoboothTools.console.log('Countdown finished.');
+                        clearInterval(interval);
+                        api.countdown.destroy();
                         resolve();
                     }
+
+                    seconds--;
                 }, 1000);
             });
         }
@@ -489,6 +493,7 @@ const photoBooth = (function () {
             }
         }
 
+        videoBackground.hide();
         startPage.removeClass('stage--active');
         loader.addClass('stage--active');
 
@@ -555,7 +560,7 @@ const photoBooth = (function () {
             data.file = chromaFile;
         }
 
-        loader.css('--stage-background', config.colors.background_countdown);
+        loader.css('--stage-background', 'var(--background-countdown-color)');
 
         api.callTakePicApi(data, retry);
     };
@@ -579,7 +584,7 @@ const photoBooth = (function () {
             .post({
                 url: environment.publicFolders.api + '/capture.php',
                 data: data,
-                timeout: 15000
+                timeout: 25000
             })
             .done(async (result) => {
                 api.cheese.destroy();
@@ -596,7 +601,6 @@ const photoBooth = (function () {
                 $('.sidenav-list-item[data-filter="' + imgFilter + '"]').addClass('sidenav-list-item--active');
                 previewFrameCollage.hide();
                 previewFramePicture.hide();
-                videoBackground.hide();
                 if (result.error) {
                     photoboothTools.console.logDev('Error while taking picture.');
                     if (config.picture.retry_on_error > 0 && retry < config.picture.retry_on_error) {
@@ -651,7 +655,7 @@ const photoBooth = (function () {
                         // collage with interruption
                         if (result.current + 1 < result.limit) {
                             const takePictureButton = $(
-                                '<button type="button" class="button rotaryfocus" id="btnCollageNext">'
+                                '<button type="button" class="button collageNext rotaryfocus" id="btnCollageNext">'
                             );
                             takePictureButton.append(
                                 '<span class="button--icon"><i class="' + config.icons.take_picture + '"></i></span>'
@@ -668,7 +672,7 @@ const photoBooth = (function () {
                             remoteBuzzerClient.collageWaitForNext();
                         } else {
                             const collageProcessButton = $(
-                                '<button type="button" class="button rotaryfocus" id="btnCollageProcess">'
+                                '<button type="button" class="button collageProcess rotaryfocus" id="btnCollageProcess">'
                             );
                             collageProcessButton.append(
                                 '<span class="button--icon"><i class="' + config.icons.save + '"></i></span>'
@@ -689,7 +693,7 @@ const photoBooth = (function () {
                             remoteBuzzerClient.collageWaitForProcessing();
                         }
 
-                        const retakeButton = $('<button type="button" class="button rotaryfocus">');
+                        const retakeButton = $('<button type="button" class="button collageRetake rotaryfocus">');
                         retakeButton.append(
                             '<span class="button--icon"><i class="' + config.icons.refresh + '"></i></span>'
                         );
@@ -708,7 +712,7 @@ const photoBooth = (function () {
                             });
                         });
 
-                        const abortButton = $('<button type="button" class="button rotaryfocus">');
+                        const abortButton = $('<button type="button" class="button collageAbort rotaryfocus">');
                         abortButton.append(
                             '<span class="button--icon"><i class="' + config.icons.delete + '"></i></span>'
                         );
@@ -910,7 +914,7 @@ const photoBooth = (function () {
         videoSensor.hide();
         previewVideo.hide();
         videoBackground.hide();
-        loader.css('--stage-background', config.colors.background_countdown);
+        loader.css('--stage-background', 'var(--background-countdown-color)');
         loaderMessage.html(
             '<i class="' + config.icons.spinner + '"></i><br>' + photoboothTools.getTranslation('busyVideo')
         );
@@ -1079,7 +1083,17 @@ const photoBooth = (function () {
         submitButton.addEventListener('click', (event) => {
             event.preventDefault();
             event.stopPropagation();
-            form.requestSubmit();
+
+            if (typeof form.requestSubmit === 'function') {
+                form.requestSubmit();
+            } else {
+                const tmpSubmit = document.createElement('button');
+                tmpSubmit.type = 'submit';
+                tmpSubmit.style.display = 'none';
+                form.appendChild(tmpSubmit);
+                tmpSubmit.click();
+                form.removeChild(tmpSubmit);
+            }
         });
         buttonbar.insertBefore(submitButton, buttonbar.firstChild);
     };
@@ -1109,19 +1123,24 @@ const photoBooth = (function () {
 
         if (config.print.auto && config.filters.enabled === false) {
             setTimeout(function () {
-                photoboothTools.printImage(filename, () => {
+                photoboothTools.printImage(filename, 1, () => {
                     remoteBuzzerClient.inProgress(false);
                 });
             }, config.print.auto_delay);
         }
 
-        buttonPrint.off('click').on('click', (event) => {
+        buttonPrint.off('click').on('click', async (event) => {
             event.preventDefault();
             event.stopPropagation();
-            photoboothTools.printImage(filename, () => {
-                remoteBuzzerClient.inProgress(false);
-                buttonPrint.trigger('blur');
-            });
+
+            const copies = config.print.max_multi === 1 ? 1 : await photoboothTools.askCopies();
+
+            if (copies && !isNaN(copies)) {
+                photoboothTools.printImage(filename, copies, () => {
+                    remoteBuzzerClient.inProgress(false);
+                    buttonPrint.trigger('blur');
+                });
+            }
         });
 
         resultPage

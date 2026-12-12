@@ -3,6 +3,7 @@
 namespace Photobooth;
 
 use GdImage;
+use Photobooth\Utility\FontUtility;
 use Photobooth\Utility\ImageUtility;
 use Photobooth\Utility\PathUtility;
 use Photobooth\Utility\QrCodeUtility;
@@ -358,8 +359,16 @@ class Image
     {
         try {
             if (str_contains($image, '/api/randomImg.php')) {
+                $query = [];
                 parse_str(parse_url($image)['query'] ?? '', $query);
-                $path = is_array($query['dir']) ? $query['dir']['0'] : $query['dir'];
+                $dirParam = $query['dir'] ?? null;
+                if ($dirParam === null) {
+                    throw new \Exception('Missing "dir" parameter for random image path.');
+                }
+                $path = is_array($dirParam) ? $dirParam[0] ?? '' : $dirParam;
+                if ($path === '') {
+                    throw new \Exception('Invalid "dir" parameter for random image path.');
+                }
                 $image = ImageUtility::getRandomImageFromPath($path);
             }
 
@@ -367,7 +376,32 @@ class Image
                 $image = PathUtility::resolveFilePath($image);
             }
 
-            $resource = imagecreatefromstring((string)file_get_contents($image));
+            $extension = strtolower(pathinfo($image, PATHINFO_EXTENSION));
+            $resource = false;
+            switch ($extension) {
+                case 'jpg':
+                case 'jpeg':
+                    $resource = @imagecreatefromjpeg($image);
+                    break;
+                case 'png':
+                    $resource = @imagecreatefrompng($image);
+                    break;
+                case 'gif':
+                    $resource = @imagecreatefromgif($image);
+                    break;
+                case 'webp':
+                    if (function_exists('imagecreatefromwebp')) {
+                        $resource = @imagecreatefromwebp($image);
+                    }
+                    break;
+                default:
+                    $contents = file_get_contents($image);
+                    if ($contents === false) {
+                        throw new \Exception('Can\'t read image file: ' . $image);
+                    }
+                    $resource = @imagecreatefromstring((string)$contents);
+                    break;
+            }
             if (!$resource) {
                 throw new \Exception('Can\'t create GD resource.');
             }
@@ -404,6 +438,7 @@ class Image
      */
     public function rotateResizeImage(GdImage $image, int $degrees, string $bgColor = '#ffffff', bool $useTransparentBackground = false): GdImage|false
     {
+        $new = $image;
         try {
             // simple rotate if possible and ignore changed dimensions (doesn't need to care about background color)
             $simple_rotate = [-180, -90, 0, 180, 90, 360];
@@ -458,7 +493,7 @@ class Image
                 $y = intval(($old_height - $new_height) / 2);
 
                 // copy rotated image to new image with old dimensions
-                if (imagecopy($new, $image, $x, $y, 0, 0, $new_width, $new_height)) {
+                if (!imagecopy($new, $image, $x, $y, 0, 0, $new_width, $new_height)) {
                     throw new \Exception('Cannot copy rotated image to new image.');
                 }
             }
@@ -485,7 +520,7 @@ class Image
     /**
      * Resize an image based on the maximum dimensions.
      */
-    public function resizeImage(GdImage $image, int $maxWidth, int $maxHeight = null): GdImage|false
+    public function resizeImage(GdImage $image, int $maxWidth, ?int $maxHeight = null): GdImage|false
     {
         $maxHeight = $maxHeight ?? $maxWidth;
         try {
@@ -580,7 +615,7 @@ class Image
     /**
      * Resize and crop an image by center.
      */
-    public function resizeCropImage(GdImage $source_file, int $maxWidth, int $maxHeight = null): GdImage
+    public function resizeCropImage(GdImage $source_file, int $maxWidth, ?int $maxHeight = null): GdImage
     {
         $maxHeight = $maxHeight ?? $maxWidth;
         try {
@@ -750,7 +785,7 @@ class Image
                 $fontPath = $tempFontPath;
                 $isTempFont = true;
             } else {
-                $fontPath = PathUtility::resolveFilePath($this->fontPath);
+                $fontPath = FontUtility::getFontPath($this->fontPath);
             }
 
             // Add first line of text
