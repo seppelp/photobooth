@@ -211,7 +211,7 @@ const NEXT: Record<JobState, JobState[]> = {
   pending: ['waiting', 'running', 'done', 'failed'], waiting: ['waiting', 'running', 'done', 'failed'],
   running: ['running', 'waiting', 'done', 'failed'], done: [], failed: [], cancelled: [],
 };
-export function updateJobFromBox(id: string, b: any): { ok: boolean; cancelled?: boolean; error?: string } {
+export function updateJobFromBox(id: string, b: any): { ok: boolean; cancelled?: boolean; error?: string; failed?: { summary: string; message: string } } {
   const j = jobs.find((x) => x.id === id);
   if (!j) return { ok: false, error: 'unbekannt' };
   if (j.state === 'cancelled') return { ok: true, cancelled: true };
@@ -224,7 +224,7 @@ export function updateJobFromBox(id: string, b: any): { ok: boolean; cancelled?:
   if (state === 'done' || state === 'failed') finish(j, state, message);
   else { j.state = state; j.message = message; j.updated = new Date().toISOString(); }
   saveJobs();
-  return { ok: true };
+  return state === 'failed' ? { ok: true, failed: { summary: j.summary, message } } : { ok: true };
 }
 
 /* ---------- Hilfen ---------- */

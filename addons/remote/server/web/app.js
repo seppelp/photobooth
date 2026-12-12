@@ -88,6 +88,7 @@ function renderBanners() {
   if (!state.box.last_seen) b.append(el('div', { class: 'banner info', text: 'Die Fotobox hat sich noch nie gemeldet. Ist der Agent auf der Box eingerichtet und das VPN verbunden?' }));
   else if (!state.online) b.append(el('div', { class: 'banner bad', text: `Die Fotobox ist gerade nicht erreichbar (zuletzt ${ago(state.box.last_seen)}). Aufträge bleiben stehen und laufen, sobald sie sich wieder meldet.` }));
   if (state.export && !state.export.in_sync) b.append(el('div', { class: 'banner', text: 'Auf der Box wurden Einstellungen geändert (z. B. direkt im Photobooth-Adminbereich). Die Anzeige aktualisiert sich bei der nächsten Meldung der Box.' }));
+  for (const a of state.alerts || []) b.append(el('div', { class: 'banner bad', text: `${a.title} (seit ${ago(a.since).replace('vor ', '')})` }));
   const up = state.box.status?.upload;
   if (up && up.ok === false) b.append(el('div', { class: 'banner bad', text: 'Upload-Status nicht lesbar: ' + up.error }));
   else if (up?.retrying) b.append(el('div', { class: 'banner', text: `${up.retrying} Foto(s) konnten noch nicht hochgeladen werden: ${up.last_error || 'unbekannter Fehler'}` }));

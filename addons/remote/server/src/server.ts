@@ -13,6 +13,7 @@ import {
   boxTokenOk, recordPoll, recordExport, jobsForBox, updateJobFromBox, getBox, getExport, isOnline, listJobs, activeJobs,
   validateChanges, createConfigJob, createEventJob, cancelJob, EVENT_FIELDS, ONLINE_MS,
 } from './box.ts';
+import { evaluate, jobFailed, activeAlerts, alertsEnabled } from './alerts.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const WEB = path.resolve(process.env.WEB_DIR ?? path.join(here, '..', 'web'));
@@ -69,6 +70,9 @@ setInterval(() => { for (const c of clients) c.write(': ping\n\n'); }, 25000).un
 // Online/Offline-Wechsel auch ohne neue Meldung der Box anzeigen
 let wasOnline = isOnline();
 setInterval(() => { const o = isOnline(); if (o !== wasOnline) { wasOnline = o; broadcast('state'); } }, 10000).unref();
+// Meldungen (Webhook) – auch ohne Meldung der Box, damit „offline“ erkannt wird
+const checkAlerts = () => { evaluate(getBox(), isOnline()).catch((e) => console.error('Meldungen:', e)); };
+setInterval(checkAlerts, 30000).unref();
 
 /** Galerie-Adresse wie auf der Box: Photobooth → FTP → Webseite (https), sonst GALLERY_BASE. */
 function galleryBase(): string {
@@ -83,6 +87,7 @@ function stateView() {
     online: isOnline(), online_ms: ONLINE_MS, box: b, gallery_base: galleryBase(),
     export: e ? { received: e.received, photobooth_version: e.photobooth_version, config_hash: e.config_hash, in_sync: e.config_hash === b.config_hash } : null,
     event_fields: EVENT_FIELDS, jobs: listJobs(), active: activeJobs().length,
+    alerts: activeAlerts(), alerts_enabled: alertsEnabled(),
   };
 }
 
@@ -94,6 +99,7 @@ async function boxApi(req: http.IncomingMessage, res: http.ServerResponse, pathn
     const b = await readBody(req, 256 * 1024).catch(() => null);
     if (!b) return json(req, res, 400, { error: 'ungültig' });
     const r = recordPoll(b);
+    checkAlerts();
     broadcast('state');
     const jobs = jobsForBox();
     return json(req, res, 200, { need_export: r.need_export, jobs, poll_seconds: jobs.length ? 10 : 30, server_time: new Date().toISOString() });
@@ -109,6 +115,7 @@ async function boxApi(req: http.IncomingMessage, res: http.ServerResponse, pathn
   if (m) {
     const b = await readBody(req, 256 * 1024).catch(() => null);
     const r = updateJobFromBox(m[1], b);
+    if (r.failed) jobFailed(r.failed.summary, r.failed.message).catch(() => {});
     broadcast('state');
     return json(req, res, r.ok ? 200 : 409, r);
   }

@@ -21,6 +21,8 @@ services:
       - TZ=Europe/Berlin
       - DATA_DIR=/data
       - GALLERY_BASE=${GALLERY_BASE:-}   # nur Vorschau-Fallback; maßgeblich ist Photobooth → FTP → Webseite
+      - NOTIFY_URL=${NOTIFY_URL:-}       # Meldungen bei Problemen (Webhook, z. B. Home Assistant; siehe homeassistant-fotobox.yaml)
+      - NOTIFY_OFFLINE_MIN=${NOTIFY_OFFLINE_MIN:-0}
     volumes:
       - /var/docker/photobooth-remote/data:/data
     networks:

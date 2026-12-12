@@ -1,0 +1,22 @@
+# Home Assistant: Meldungen des Fotobox-Fernsteuerungs-Servers aufs Handy.
+# Ablage: /config/packages/fotobox.yaml (configuration.yaml: homeassistant: packages: !include_dir_named packages)
+# secrets.yaml: fotobox_webhook_id: <zufällige Zeichenkette>
+# Server: NOTIFY_URL=http://<home-assistant>:8123/api/webhook/<dieselbe Zeichenkette>
+automation:
+  - id: fotobox_meldung
+    alias: "Fotobox: Meldung aufs Handy"
+    mode: queued
+    trigger:
+      - platform: webhook
+        webhook_id: !secret fotobox_webhook_id
+        allowed_methods: [POST]
+        local_only: true
+    action:
+      - service: notify.NOTIFY_TARGET
+        data:
+          title: "{{ trigger.json.title }}"
+          message: "{{ trigger.json.message }}"
+          data:
+            url: "FOTOBOX_URL"
+            push:
+              interruption-level: "{{ 'time-sensitive' if trigger.json.state == 'problem' else 'passive' }}"
