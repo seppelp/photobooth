@@ -227,8 +227,13 @@ function controlInner(s, row, store = MAIN) {
     case 'color':
       return el('span', { class: 'ctl' },
         el('input', { id, type: 'text', value: v ?? '', oninput: (e) => setDraft(s, e.target.value, row) }));
-    default:
-      return el('input', { id, type: 'text', value: v ?? '', placeholder: s.placeholder ? String(s.placeholder) : undefined, oninput: (e) => setDraft(s, e.target.value, row) });
+    default: {
+      // Photobooth trägt für leere Bild-Einstellungen Ersatzwerte ein (z. B. zufälliger Demo-Rahmen) – nicht als echten Wert zeigen
+      const fallback = typeof v === 'string' && /api\/randomImg\.php/.test(v) && !store.draft.has(s.name);
+      return el('input', { id, type: 'text', value: fallback ? '' : (v ?? ''),
+        placeholder: fallback ? 'kein Rahmen/Bild gewählt (Photobooth nimmt ein zufälliges Demo-Bild)' : (s.placeholder ? String(s.placeholder) : undefined),
+        oninput: (e) => setDraft(s, e.target.value, row) });
+    }
   }
 }
 function fieldEl(s, store = MAIN) {
@@ -310,10 +315,14 @@ function suggestFolder() {
   return f;
 }
 const EVENT_SKIP = new Set(['ftp[title]', 'ftp[folder]']);
+// Texte gehören zur jeweiligen Feier: in „Neue Feier“ starten sie leer (der Startbildschirm-Titel folgt dem Namen).
+const EVENT_TEXTS = ['start_screen[subtitle]', 'event[textLeft]', 'event[textRight]', 'textoncollage[line1]', 'textoncollage[line2]', 'textoncollage[line3]'];
 function renderEventFields(force = false) {
   const t = $('ev-fields');
   if (!settings) return noSettings(t);
-  if (!force && t.childElementCount && evDraft.size) return; // laufende Eingaben nicht verwerfen
+  if (!force && t.childElementCount) return; // laufende Eingaben nicht verwerfen
+  evDraft.clear();
+  for (const n of EVENT_TEXTS) if (index.has(n) && String(orig(n) ?? '') !== '') evDraft.set(n, '');
   const fields = state.event_fields.filter((n) => !EVENT_SKIP.has(n)).map((n) => index.get(n)).filter(Boolean);
   t.replaceChildren(...fields.map((f) => fieldEl(f, EVENT)));
   mirrorTitle();
