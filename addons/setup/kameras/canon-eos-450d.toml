@@ -1,0 +1,31 @@
+# Kamera-Vorlage: Canon EOS 450D über USB (gphoto2)
+# Werte hier gelten für jede Box mit dieser Kamera; im Box-Profil (fotobox.toml) kann man sie überschreiben.
+
+name = "Canon EOS 450D"
+usb_id = "04a9:3145"                 # zum Erkennen am USB-Bus (lsusb)
+
+# Befehl, mit dem Photobooth ein Foto auslöst. %s = Dateiname.
+# /usr/local/bin/capture hält go2rtc kurz an (falls aktiv), ruft gphoto2 und startet go2rtc wieder.
+aufnahme_befehl = "capture %s"
+
+# Auslöse-Vorlauf: so viele Millisekunden vor Countdown-Ende startet die Aufnahme,
+# damit der Klick genau auf die „0“ fällt.
+#   Gemessen 13.12.2026: Auslösebefehl ~470 ms nach gphoto2-Start, dazu Weg über Photobooth (~150 ms)
+#   und Autofokus (MF: ~0, AF: 200–1000 ms je nach Licht).
+#   Klick kommt nach der „0“ → Wert erhöhen; Klick kommt vorher → verringern.
+#   Messhilfe auf der Box: sudo fotobox-setup kamera-messen
+ausloese_vorlauf_ms = 900
+
+# Einstellungen, die „fotobox-setup apply“ an der angeschlossenen Kamera setzt (gphoto2 --set-config-index).
+# Index statt Text, weil gphoto2 die Texte übersetzt („interner Speicher“).
+[gphoto2]
+imageformat = 0       # 0 = Large Fine JPEG – NICHT RAW+JPEG, sonst „Can't create GD resource“
+capturetarget = 0     # 0 = interner Speicher (schneller, Karte nicht nötig)
+
+[hinweise]
+fokus = """Objektiv auf MF stellen und einmal auf den Standplatz der Gäste scharfstellen (meist 1,5–2 m),
+Blende f/8 oder mehr. Dann ist die Auslösezeit immer gleich und die Kamera löst auch bei wenig Licht aus
+(im Autofokus „One Shot“ löst sie nicht aus, wenn sie nicht scharfstellen kann)."""
+strom = "Netzteil-Attrappe (ACK-E5) statt Akku – Akku hält keine Feier durch."
+fehler = """„Could not detect any camera“ → USB/Kamera aus. „Could not claim the USB device“ → Desktop hat sie
+eingebunden (fotobox-setup sperrt gvfs-gphoto2). „Can't create GD resource“ → Kamera auf RAW+JPEG."""

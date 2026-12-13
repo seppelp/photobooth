@@ -1,0 +1,50 @@
+# Fotobox-Profil – alles, was diese Box von einer Standard-Photobooth unterscheidet.
+# Liegt in einem PRIVATEN Repo (enthält Hostnamen/Benutzer). Passwörter gehören NIE hier hinein –
+# fotobox-setup fragt sie bei der Installation ab.
+#
+#   sudo fotobox-setup install  PROFILORDNER   frisches Ubuntu 24.04 komplett einrichten
+#   sudo fotobox-setup apply    PROFILORDNER   Profil auf die laufende Box anwenden (z. B. nach Änderung hier)
+#   sudo fotobox-setup snapshot ZIELORDNER     Stand der Box (ohne Passwörter) als Profil-Dateien sichern
+
+[box]
+benutzer = "photobooth"          # Linux-Benutzer am Bildschirm (wird automatisch angemeldet)
+photobooth_branch = "fotobox"    # Branch aus github.com/seppelp/photobooth
+
+[kamera]
+vorlage = "canon-eos-450d"       # Datei in addons/setup/kameras/
+# ausloese_vorlauf_ms = 900      # überschreibt den Wert der Vorlage (Klick zu spät → erhöhen)
+
+[countdown]
+sekunden = 3                     # Countdown vor dem Foto
+laecheln_ms = 1000               # wie lange „Cheese“ ohne Vorlauf vor der Aufnahme steht
+
+[vorschau]
+quelle = "usb-webcam"            # usb-webcam | keine
+spiegeln = true                  # Vorschau gespiegelt wie ein Spiegel
+bis_zur_aufnahme = true          # Vorschau bleibt bis zum Klick (Vorschau-Kamera ≠ Foto-Kamera)
+
+[drucker]
+name = "Canon_SELPHY_CP1300"     # CUPS-Warteschlange
+modell = "Canon SELPHY CP1300"   # Gutenprint-Treiber (lpinfo -m)
+befehl = "lp -o landscape -o fit-to-page %s"
+drucken_erlauben = true          # Druck-Knöpfe auf Ergebnisseite und in der Galerie
+nur_wenn_angeschlossen = true    # Knöpfe nur, wenn der Drucker per USB da ist
+automatisch_fortsetzen = true    # angehaltene Warteschlange beim nächsten Auftrag fortsetzen
+
+[upload]
+aktiv = true
+im_hintergrund = true
+server = "ftp.example.net"       # bei FTPS: Name aus dem Zertifikat des Hosters
+port = 21
+benutzer = "ftp-benutzer"        # Passwort fragt fotobox-setup ab
+verschluesselt = false           # FTPS
+galerie_url = "https://fotos.example.net"
+
+[fernsteuerung]
+aktiv = false
+server = "https://photobooth.local.example.net"
+ip = ""                          # feste IP, falls das Netz der Box den Namen nicht kennt
+
+[kiosk]
+aktiv = true                     # Firefox im Vollbild beim Anmelden, keine System-Fenster
+url = "http://localhost"

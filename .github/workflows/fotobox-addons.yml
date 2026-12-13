@@ -29,12 +29,15 @@ jobs:
         run: |
           for f in src/Utility/PrinterUtility.php src/Configuration/PhotoboothConfiguration.php src/Service/RemoteStorageService.php \
                    lib/configsetup.inc.php api/applyEffects.php api/print.php api/printerStatus.php api/configVersion.php template/components/main.footer.php \
-                   addons/lib/*.php addons/remote/agent/php/*.php addons/async-upload/*.php; do php -l "$f"; done
+                   addons/lib/*.php addons/remote/agent/php/*.php addons/async-upload/*.php addons/setup/*.php; do php -l "$f"; done
       - name: Hintergrund-Upload (inkl. FTP-/SFTP-Integration und PHP-Import)
         working-directory: addons/async-upload/tests
         env:
           PHOTOBOOTH_SOURCE: ${{ github.workspace }}
         run: python -m unittest -v
+      - name: Einrichtungswerkzeug (fotobox-setup)
+        working-directory: addons/setup
+        run: python -m unittest -v test_setup && python fotobox_setup.py plan profil-vorlage
       - name: Fernsteuerungs-Agent
         working-directory: addons/remote/agent
         run: python -m unittest -v test_agent
