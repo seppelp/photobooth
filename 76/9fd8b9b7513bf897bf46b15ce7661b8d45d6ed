@@ -1,0 +1,21 @@
+api/configVersion.php
+  s_8fc380a86ca53f::t_159fdbeb9577a7 3,11-13,15-17
+resources/fotobox/config-reload.js
+  s_8fc380a86ca53f::t_77a14bdf009d51 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "769fd8b9b7513bf897bf46b15ce7661b8d45d6ed",
+  "prompts": {},
+  "sessions": {
+    "s_8fc380a86ca53f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7f7ff39f-2d4b-41af-87a8-a902906b7523",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Sebastian Prinz <sebastian.prinz@zollsoft.de>"
+    }
+  }
+}
