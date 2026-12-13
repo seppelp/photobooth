@@ -8,6 +8,8 @@ echo '<script src="' . $assetService->getUrl('api/settings.php') . '"></script>'
 echo '<script src="' . $assetService->getUrl('resources/js/tools.js') . '"></script>';
 // Fotobox: Druck-Knöpfe nur bei angeschlossenem Drucker (print.only_when_connected)
 echo '<script src="' . $assetService->getUrl('resources/fotobox/printer-availability.js') . '"></script>';
+// Fotobox: nach Konfigurationsänderungen neu laden, sobald die Box ruht
+echo '<script src="' . $assetService->getUrl('resources/fotobox/config-reload.js') . '"></script>';
 
 if ($remoteBuzzer) {
     echo '<script src="' . $assetService->getUrl('node_modules/socket.io-client/dist/socket.io.min.js') . '"></script>';
