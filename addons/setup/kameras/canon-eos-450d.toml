@@ -14,7 +14,8 @@ aufnahme_befehl = "capture %s"
 #   und Autofokus (MF: ~0, AF: 200–1000 ms je nach Licht).
 #   Klick kommt nach der „0“ → Wert erhöhen; Klick kommt vorher → verringern.
 #   Messhilfe auf der Box: sudo fotobox-setup kamera-messen
-ausloese_vorlauf_ms = 900
+#   Praxis 13.12.2026 (Autofokus, Innenraum): 600 ms passt – 900 ms war ~0,3 s zu früh.
+ausloese_vorlauf_ms = 600
 
 # Einstellungen, die „fotobox-setup apply“ an der angeschlossenen Kamera setzt (gphoto2 --set-config-index).
 # Index statt Text, weil gphoto2 die Texte übersetzt („interner Speicher“).

@@ -19,7 +19,7 @@ class SetupTest(unittest.TestCase):
     def test_vorlage_ist_gueltig_und_vollstaendig(self):
         c = fs.photobooth_changes(fs.load_profile(HERE / "profil-vorlage"))
         self.assertEqual(c["commands[take_picture]"], "capture %s")
-        self.assertEqual(c["picture[capture_lead_ms]"], 900)     # aus der Kamera-Vorlage
+        self.assertEqual(c["picture[capture_lead_ms]"], 600)     # aus der Kamera-Vorlage
         self.assertEqual(c["preview[mode]"], "device_cam")
         self.assertEqual(c["preview[stop_time]"], 0)
         self.assertEqual(c["preview[flip]"], "flip-horizontal")
