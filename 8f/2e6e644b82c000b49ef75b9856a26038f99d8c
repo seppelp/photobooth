@@ -1,0 +1,21 @@
+addons/setup/kameras/canon-eos-450d.toml
+  s_8fc380a86ca53f::t_0ac6299eaa8a61 17-18
+addons/setup/test_setup.py
+  s_8fc380a86ca53f::t_3911edc2f1bba4 22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8f2e6e644b82c000b49ef75b9856a26038f99d8c",
+  "prompts": {},
+  "sessions": {
+    "s_8fc380a86ca53f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7f7ff39f-2d4b-41af-87a8-a902906b7523",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Sebastian Prinz <sebastian.prinz@zollsoft.de>"
+    }
+  }
+}
