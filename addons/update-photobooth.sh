@@ -2,6 +2,8 @@
 # ---------------------------------------------------------------------------------------------
 # Photobooth-Version wechseln, ohne die laufende Box anzufassen, bis alles geprüft ist.
 #
+#   sudo bash update-photobooth.sh upgrade [BRANCH]  alles in einem: prepare → test → forget-previous → switch
+#                                                     (bricht ab, sobald ein Schritt scheitert; Box bleibt dann unverändert)
 #   sudo bash update-photobooth.sh prepare [BRANCH]  neue Version neben der laufenden bauen (/var/www/photobooth-next)
 #                                                     BRANCH aus github.com/seppelp/photobooth, Standard: fotobox
 #   sudo bash update-photobooth.sh test               Probelauf der neuen Version (nur lokal, Port 8097)
@@ -58,7 +60,14 @@ case "${1:-}" in
 prepare)
     REF=${2:-fotobox}
     [[ $REF =~ ^[A-Za-z0-9._/-]+$ ]] || die "Ungültiger Branch"
-    say "Neue Version '$REF' in $NEXT bauen (die laufende Box bleibt unberührt)"
+    want=$(git ls-remote "$REPO" "refs/heads/$REF" | cut -f1)
+    [[ -n $want ]] || die "Branch $REF nicht gefunden"
+    if [[ -f $NEXT/resources/js/core.js && -f $NEXT/vendor/autoload.php ]] \
+       && [[ $(git -C "$NEXT" -c safe.directory="$NEXT" rev-parse HEAD 2>/dev/null) == "$want" ]]; then
+        say "Stand ${want:0:8} ist in $NEXT schon gebaut – überspringe den Bau"
+        exit 0
+    fi
+    say "Neue Version '$REF' (${want:0:8}) in $NEXT bauen (die laufende Box bleibt unberührt)"
     rm -rf "$NEXT"
     install -d -o "$WEB" -g "$WEB" "$NEXT"
     as_web git -c safe.directory='*' clone -q --no-checkout "$LIVE" "$NEXT"
@@ -136,6 +145,14 @@ rollback)
     echo "   Startseite: HTTP $(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1/) · jetzt: $(git -C "$LIVE" -c safe.directory="$LIVE" log -1 --format='%h %s')"
     say "Zurückgestellt. Die verworfene Version liegt in $NEXT"
     ;;
+upgrade)
+    REF=${2:-fotobox}
+    bash "$0" prepare "$REF" || die "Bau fehlgeschlagen – nichts geändert"
+    bash "$0" test || die "Probelauf fehlgeschlagen – nichts geändert"
+    check_idle
+    bash "$0" forget-previous
+    bash "$0" switch
+    ;;
 forget-previous)
     [[ -d $PREV ]] || { echo "Keine vorherige Version vorhanden."; exit 0; }
     [[ -d $PREV/data/images ]] && die "$PREV enthält Fotos (data/images) – nicht automatisch löschen, bitte prüfen"
@@ -145,5 +162,5 @@ forget-previous)
     say "Vorherige Version entfernt. Ein Zurück ist erst nach dem nächsten switch wieder möglich."
     ;;
 *)
-    sed -n '2,16p' "$0"; exit 1 ;;
+    sed -n '2,18p' "$0"; exit 1 ;;
 esac
