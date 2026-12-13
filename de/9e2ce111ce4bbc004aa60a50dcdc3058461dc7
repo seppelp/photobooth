@@ -1,0 +1,35 @@
+addons/setup/kameras/README.md
+  s_8fc380a86ca53f::t_4b2b3eee86c871 1-5
+addons/setup/config-export.php
+  s_8fc380a86ca53f::t_641f7a9e9e02b1 1-51
+addons/setup/profil-vorlage/fotobox.toml
+  s_8fc380a86ca53f::t_4b2b3eee86c871 1-50
+addons/setup/fotobox_setup.py
+  s_8fc380a86ca53f::t_a8b7c4628eda24 1-266,268-520
+  s_8fc380a86ca53f::t_e4242cd79446e7 267
+  s_8fc380a86ca53f::t_7e49ba52b57631 521-522
+addons/setup/test_setup.py
+  s_8fc380a86ca53f::t_e4242cd79446e7 1-54
+addons/setup/kameras/canon-eos-450d.toml
+  s_8fc380a86ca53f::t_4b2b3eee86c871 1-31
+.github/workflows/fotobox-addons.yml
+  s_8fc380a86ca53f::t_c4225ba69c3e94 32,38-40
+addons/setup/README.md
+  s_8fc380a86ca53f::t_637dd3705d899f 1-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "de9e2ce111ce4bbc004aa60a50dcdc3058461dc7",
+  "prompts": {},
+  "sessions": {
+    "s_8fc380a86ca53f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7f7ff39f-2d4b-41af-87a8-a902906b7523",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Sebastian Prinz <sebastian.prinz@zollsoft.de>"
+    }
+  }
+}
