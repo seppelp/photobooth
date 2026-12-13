@@ -1,6 +1,6 @@
 /*
  * Fotobox: Seite neu laden, wenn sich die Photobooth-Konfiguration geändert hat (Adminpanel, Fernsteuerung,
- * „Neue Feier“) – sonst behält der Kiosk-Browser die alten Einstellungen bis zum nächsten Neuladen.
+ * „Neue Feier“) oder eine neue Version installiert wurde – sonst behält der Kiosk-Browser den alten Stand.
  * Neu geladen wird nur, wenn die Box ruht: Startseite aktiv, keine Aufnahme, Galerie geschlossen.
  * Eigenständiges Skript ohne Build-Schritt. Fragt alle 10 s api/configVersion.php.
  */
