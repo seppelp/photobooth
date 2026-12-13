@@ -75,11 +75,19 @@ const photoBooth = (function () {
     api.takingPic = false;
     // Fotobox: läuft der Countdown noch (vorgezogene Aufnahme), erst dessen Ende abwarten
     api.captureGate = null;
+    api.cheeseShown = null;
     api.waitForCountdown = async () => {
         if (api.captureGate) {
             const gate = api.captureGate;
             api.captureGate = null;
             await gate;
+            // thrill() hat nach dem Countdown „Cheese“ gestartet (läuft vor dieser Fortsetzung)
+            await Promise.resolve();
+        }
+        if (api.cheeseShown) {
+            const shown = api.cheeseShown;
+            api.cheeseShown = null;
+            await shown;
         }
     };
     api.nextCollageNumber = 0;
@@ -536,13 +544,16 @@ const photoBooth = (function () {
             !config.preview.camTakesPic &&
             !config.dev.demo_images
         ) {
+            // Der Countdown zeigt die erste Zahl erst nach 1 s und endet 1 s nach der „1“: Dauer (n + 1) s.
             const countdownDone = api.countdown.start(countdownTime);
             api.captureGate = countdownDone;
-            await new Promise((resolve) => setTimeout(resolve, Math.max(0, countdownTime * 1000 - captureLead)));
+            api.cheeseShown = null;
+            await new Promise((resolve) => setTimeout(resolve, Math.max(0, (countdownTime + 1) * 1000 - captureLead)));
             api.takePic(retry, true);
             await countdownDone;
             api.stopPreviewAndCaptureFromVideo();
-            api.cheese.start(); // bleibt sichtbar, bis das Foto da ist
+            // „Cheese“ am Countdown-Ende zeigen – mindestens cheese_time lang, auch wenn das Foto schon da ist
+            api.cheeseShown = api.cheese.start();
             return;
         }
 
