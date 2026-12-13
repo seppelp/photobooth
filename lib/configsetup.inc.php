@@ -473,6 +473,17 @@ return [
             'range_step' => 1,
             'unit' => 'seconds',
         ],
+        'picture_capture_lead_ms' => [
+            'view' => 'advanced',
+            'type' => 'range',
+            'placeholder' => $defaultConfig['picture']['capture_lead_ms'],
+            'name' => 'picture[capture_lead_ms]',
+            'value' => $config['picture']['capture_lead_ms'],
+            'range_min' => 0,
+            'range_max' => 3000,
+            'range_step' => 100,
+            'unit' => 'milliseconds',
+        ],
         'picture_cheese_time' => [
             'view' => 'advanced',
             'type' => 'range',

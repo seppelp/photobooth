@@ -7,6 +7,7 @@
 #   sudo bash update-photobooth.sh test               Probelauf der neuen Version (nur lokal, Port 8097)
 #   sudo bash update-photobooth.sh switch             umschalten (~1 min Pause); alte Version bleibt als photobooth-vorher
 #   sudo bash update-photobooth.sh rollback           zurück zur vorherigen Version (~1 min)
+#   sudo bash update-photobooth.sh forget-previous    vorherige Version löschen (wenn die neue sich bewährt hat)
 #
 # Fotos (data/), private/, die eigene Konfiguration und lokale Dateien (Logo, welcome/.skip_welcome) werden beim
 # Umschalten verschoben bzw. übernommen – nie kopiert und nie gelöscht. Der Photobooth-Installer wird NICHT benutzt
@@ -135,6 +136,14 @@ rollback)
     echo "   Startseite: HTTP $(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1/) · jetzt: $(git -C "$LIVE" -c safe.directory="$LIVE" log -1 --format='%h %s')"
     say "Zurückgestellt. Die verworfene Version liegt in $NEXT"
     ;;
+forget-previous)
+    [[ -d $PREV ]] || { echo "Keine vorherige Version vorhanden."; exit 0; }
+    [[ -d $PREV/data/images ]] && die "$PREV enthält Fotos (data/images) – nicht automatisch löschen, bitte prüfen"
+    echo "   vorherige Version: $(git -C "$PREV" -c safe.directory="$PREV" log -1 --format='%h %cs %s' 2>/dev/null)"
+    kill_helpers "$PREV"
+    rm -rf "$PREV"
+    say "Vorherige Version entfernt. Ein Zurück ist erst nach dem nächsten switch wieder möglich."
+    ;;
 *)
-    sed -n '2,15p' "$0"; exit 1 ;;
+    sed -n '2,16p' "$0"; exit 1 ;;
 esac

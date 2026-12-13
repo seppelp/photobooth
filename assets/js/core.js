@@ -73,6 +73,15 @@ const photoBooth = (function () {
         totalTime;
 
     api.takingPic = false;
+    // Fotobox: läuft der Countdown noch (vorgezogene Aufnahme), erst dessen Ende abwarten
+    api.captureGate = null;
+    api.waitForCountdown = async () => {
+        if (api.captureGate) {
+            const gate = api.captureGate;
+            api.captureGate = null;
+            await gate;
+        }
+    };
     api.nextCollageNumber = 0;
     api.chromaimage = '';
     api.filename = '';
@@ -518,6 +527,25 @@ const photoBooth = (function () {
             photoboothTools.getRequest(getUrl);
         }
 
+        // Fotobox: Aufnahme vorziehen, damit der Kamera-Klick auf das Countdown-Ende fällt (picture.capture_lead_ms).
+        // Countdown und Vorschau laufen weiter; das Ergebnis wird erst nach dem Countdown gezeigt (api.captureGate).
+        const captureLead = Math.max(0, parseInt(config.picture.capture_lead_ms, 10) || 0);
+        if (
+            captureLead > 0 &&
+            api.photoStyle !== PhotoStyle.VIDEO &&
+            !config.preview.camTakesPic &&
+            !config.dev.demo_images
+        ) {
+            const countdownDone = api.countdown.start(countdownTime);
+            api.captureGate = countdownDone;
+            await new Promise((resolve) => setTimeout(resolve, Math.max(0, countdownTime * 1000 - captureLead)));
+            api.takePic(retry, true);
+            await countdownDone;
+            api.stopPreviewAndCaptureFromVideo();
+            api.cheese.start(); // bleibt sichtbar, bis das Foto da ist
+            return;
+        }
+
         await api.countdown.start(countdownTime);
         await api.cheese.start();
 
@@ -540,10 +568,12 @@ const photoBooth = (function () {
         api.callTakeVideoApi(data, retry);
     };
 
-    api.takePic = function (retry) {
+    api.takePic = function (retry, keepPreview = false) {
         remoteBuzzerClient.inProgress('in-progress');
 
-        api.stopPreviewAndCaptureFromVideo();
+        if (!keepPreview) {
+            api.stopPreviewAndCaptureFromVideo();
+        }
 
         const data = {
             filter: imgFilter,
@@ -587,6 +617,7 @@ const photoBooth = (function () {
                 timeout: 25000
             })
             .done(async (result) => {
+                await api.waitForCountdown();
                 api.cheese.destroy();
                 if (config.ui.shutter_animation) {
                     await api.shutter.start();
@@ -737,6 +768,7 @@ const photoBooth = (function () {
             })
             .fail(async (xhr, status, result) => {
                 try {
+                    await api.waitForCountdown();
                     endTime = new Date().getTime();
                     totalTime = endTime - startTime;
                     api.cheese.destroy();

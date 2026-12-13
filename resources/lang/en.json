@@ -1038,5 +1038,7 @@
   "manual:print:print_only_when_connected": "If enabled, the print buttons (result page and gallery) disappear and automatic printing pauses while the USB printer is not connected or switched off – without changing the print settings. Detection uses CUPS and the USB bus; the printer itself is not contacted. Buttons are hidden after 10 seconds without printer and shown again immediately. Network printers always count as available.",
   "printer_not_connected": "The printer is not connected.",
   "ftp:tls": "Encrypted transfer (FTPS)",
-  "manual:ftp:tls": "FTP type only: connects with explicit TLS (FTPES), credentials and photos are encrypted in transit. The background upload verifies the certificate, so the server URL must match the hoster certificate name (on shared hosting often the hoster server name rather than your own domain)."
+  "manual:ftp:tls": "FTP type only: connects with explicit TLS (FTPES), credentials and photos are encrypted in transit. The background upload verifies the certificate, so the server URL must match the hoster certificate name (on shared hosting often the hoster server name rather than your own domain).",
+  "pictures:picture_capture_lead_ms": "Start capture before countdown ends",
+  "manual:pictures:picture_capture_lead_ms": "Cameras need a moment after the capture command (connection, autofocus). With this lead the capture starts earlier so the shutter fires exactly at the end of the countdown; countdown and live preview keep running. Tune it by ear so the shutter click matches \"0\" (Canon EOS via gphoto2 typically 800–1000 ms). 0 = capture after the countdown as before."
 }
