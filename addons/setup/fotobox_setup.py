@@ -297,8 +297,9 @@ def setup_kiosk(prof):
         return
     say("Kiosk")
     url = k.get("url", "http://localhost")
+    # MOZ_USE_XINPUT2=1: Firefox unter X11 wertet Touch sonst nur als Maus aus – Wischen scrollt dann nicht (z. B. Galerie)
     Path("/etc/xdg/autostart/photobooth.desktop").write_text(
-        "[Desktop Entry]\nVersion=1.3\nType=Application\nName=Photobooth\nExec=firefox --kiosk %s\n"
+        "[Desktop Entry]\nVersion=1.3\nType=Application\nName=Photobooth\nExec=env MOZ_USE_XINPUT2=1 firefox --kiosk %s\n"
         "Icon=%s/resources/img/favicon-96x96.png\nStartupNotify=false\nTerminal=false\n" % (url, ROOT))
     user = prof.get("box", {}).get("benutzer")
     gdm = Path("/etc/gdm3/custom.conf")
