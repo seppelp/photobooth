@@ -1,0 +1,19 @@
+addons/setup/fotobox_setup.py
+  s_b91cbb8d1ea586::t_8600b924bca56e 300,302
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "dd918377c0ed6e1ed73a0d7624f4528554bb6483",
+  "prompts": {},
+  "sessions": {
+    "s_b91cbb8d1ea586": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4016db7c-c4bf-477a-9b1a-fbf80d11a324",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Sebastian Prinz <sebastian.prinz@zollsoft.de>"
+    }
+  }
+}
